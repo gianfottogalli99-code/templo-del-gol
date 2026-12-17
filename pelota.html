@@ -57,7 +57,7 @@ select{background:var(--soft);color:var(--ink);border:1px solid var(--line);bord
 .flag img{width:42px;height:28px;object-fit:cover;border-radius:3px;border:1px solid var(--line)}
 .flag.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--btn) inset}
 .prof{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:start}
-.pv{width:120px;height:240px}
+.pv{width:130px;height:195px}
 .ligas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .liga-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--btn);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
 .liga-row:hover{border-left-color:var(--gold)}
@@ -136,7 +136,7 @@ table.t tr.me td{background:var(--soft);font-weight:700}
   @media(max-width:640px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .slot{background:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:8px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
   .slot.on{border:1px solid var(--line);border-bottom:4px solid var(--btn)}
-  .slot .ch{width:70px;height:140px}
+  .slot .ch{width:96px;height:144px}
   .slot .nm{font-weight:800;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:4px}
   .slot .nm img{width:18px;height:12px;border-radius:2px}
   .crown{color:var(--gold);font-size:12px;font-weight:800}
@@ -146,7 +146,7 @@ table.t tr.me td{background:var(--soft);font-weight:700}
   .chip img{width:16px;height:11px;border-radius:2px}
   .chip.off{opacity:.45}
   .winner{display:flex;align-items:center;gap:14px;background:var(--soft);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:10px}
-  .winner .ch{width:56px;height:112px}
+  .winner .ch{width:70px;height:105px}
   </style>
   <div id="t-partida">
     <div class="card" id="lobby">
@@ -171,24 +171,25 @@ table.t tr.me td{background:var(--soft);font-weight:700}
     .consigna .tema{color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
     .consigna .txt{font-family:"Playfair Display",Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.15}
     .consigna .info{font-size:12px;opacity:.85;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
-    .pitch{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;background:repeating-linear-gradient(90deg,#3d8a4c 0 6.25%,#46965a 6.25% 12.5%);box-shadow:0 10px 30px #1f3a6e40, inset 0 0 40px #0003;border:6px solid #2f6b3b;overflow:visible}
-    .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
-    .pl{position:absolute;transform:translate(-50%,-93%);width:8%;min-width:44px;z-index:2;transition:opacity .3s}
-    .pl svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #0006)}
-    .pl .tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;background:#f8f1e3ee;color:#1d2a44;border:1px solid #d6c29a;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap}
+    .stage{position:relative;width:100%;max-width:760px;margin:0 auto;padding-top:28px}
+    .pitch{position:relative;width:100%;aspect-ratio:100/72;overflow:visible}
+    .pitch svg.field{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 18px 18px #0005)}
+    .pl{position:absolute;transform:translate(-50%,-94%);z-index:2;transition:opacity .3s}
+    .pl svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #0005)}
+    .pl .tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;background:#f8f1e3f0;color:#1d2a44;border:1px solid #d6c29a;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;box-shadow:0 2px 4px #0003}
     .pl .tag img{width:16px;height:11px;border-radius:2px}
-    .pl .sub{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:22px;font-size:11px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000}
+    .pl .sub{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:21px;font-size:11px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
     .pl.me .tag{background:#e2bd52;border-color:#1f3a6e}
     .pl.dead{opacity:.35;filter:grayscale(1)}
     .pl.off .tag:after{content:"📵";margin-left:3px}
-    .pl .legR{transform-origin:58px 122px}
+    .pl .legR{transform-origin:57px 104px}
     .pl.hold .legR{animation:kick .8s infinite}
     .pl.hold.hot .legR{animation-duration:.55s}
-    @keyframes kick{0%{transform:rotate(-30deg)}30%{transform:rotate(3deg)}75%{transform:rotate(0)}100%{transform:rotate(-30deg)}}
-    .ball{position:absolute;width:3.8%;min-width:22px;aspect-ratio:1;transform:translate(-50%,-100%);transition:left .4s cubic-bezier(.3,.7,.4,1),top .4s cubic-bezier(.3,.7,.4,1);z-index:3;pointer-events:none}
+    @keyframes kick{0%{transform:rotate(-38deg)}30%{transform:rotate(4deg)}75%{transform:rotate(0)}100%{transform:rotate(-38deg)}}
+    .ball{position:absolute;min-width:16px;aspect-ratio:1;transform:translate(-50%,-100%);transition:left .4s cubic-bezier(.3,.7,.4,1),top .4s cubic-bezier(.3,.7,.4,1);z-index:3;pointer-events:none}
     .ball .bob{width:100%;height:100%;animation:bob .8s infinite;position:relative}
     .ball.hot .bob{animation-duration:.55s}
-    @keyframes bob{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}50%{transform:translateY(-230%);animation-timing-function:cubic-bezier(.6,0,.8,.3)}100%{transform:translateY(0)}}
+    @keyframes bob{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}50%{transform:translateY(-260%);animation-timing-function:cubic-bezier(.6,0,.8,.3)}100%{transform:translateY(0)}}
     .ball svg{width:100%;height:100%;display:block;animation:spin 1s linear infinite;border-radius:50%;transition:box-shadow .6s}
     @keyframes spin{to{transform:rotate(360deg)}}
     .ball .heat{transition:opacity .8s,fill .8s}
@@ -235,17 +236,8 @@ table.t tr.me td{background:var(--soft);font-weight:700}
     <section id="game" class="hidden">
       <div>
         <div class="consigna"><div class="tema" id="tema"></div><div class="txt" id="ctxt"></div><div class="info"><span id="ronda"></span><span id="sentido"></span><span id="deuda"></span></div></div>
-        <div class="pitch" id="pitch">
-          <svg class="lines" viewBox="0 0 160 100" preserveAspectRatio="none" fill="none" stroke="#ffffffb0" stroke-width=".55">
-            <rect x="4" y="4" width="152" height="92"/><line x1="80" y1="4" x2="80" y2="96"/>
-            <ellipse cx="80" cy="50" rx="11" ry="11"/><circle cx="80" cy="50" r=".8" fill="#fff"/>
-            <rect x="4" y="25" width="22" height="50"/><rect x="134" y="25" width="22" height="50"/>
-            <rect x="4" y="38" width="8" height="24"/><rect x="148" y="38" width="8" height="24"/>
-            <circle cx="19" cy="50" r=".7" fill="#fff"/><circle cx="141" cy="50" r=".7" fill="#fff"/>
-            <path d="M26 42a10 10 0 0 1 0 16M134 42a10 10 0 0 0 0 16"/>
-            <path d="M4 7a3 3 0 0 0 3-3M153 4a3 3 0 0 0 3 3M156 93a3 3 0 0 0-3 3M7 96a3 3 0 0 0-3-3"/>
-            <rect x="1.2" y="44" width="2.8" height="12" stroke="#fff" stroke-width=".8"/><rect x="156" y="44" width="2.8" height="12" stroke="#fff" stroke-width=".8"/>
-          </svg>
+        <div class="stage"><div class="pitch" id="pitch">
+          <svg class="field" id="field" viewBox="0 0 100 72" preserveAspectRatio="none"></svg>
           <div class="ball hidden" id="ball"><div class="bob"><div class="flames"><i></i><i></i><i></i></div>
             <svg viewBox="0 0 40 40"><defs><radialGradient id="bsh" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e9e9e9"/><stop offset="1" stop-color="#9a9a9a"/></radialGradient></defs>
               <circle cx="20" cy="20" r="19" fill="url(#bsh)" stroke="#333" stroke-width="1"/>
@@ -253,7 +245,7 @@ table.t tr.me td{background:var(--soft);font-weight:700}
               <path d="M6 9l3 6-3 4-4-2M34 9l-3 6 3 4 4-2M12 36l2-5h12l2 5" fill="#222" opacity=".85"/>
               <circle class="heat" cx="20" cy="20" r="19" fill="#ff3d1f" opacity="0"/>
             </svg></div></div>
-        </div>
+        </div></div>
         <div class="card turn" id="turn">
           <div class="whoh" id="whoh"></div>
           <div class="ans hidden" id="ansbox"><input type="text" id="ans" maxlength="60" autocomplete="off" placeholder="Escribí tu respuesta y apretá Enter"><button class="btn gold" id="send">Pasar</button></div>
@@ -282,7 +274,7 @@ table.t tr.me td{background:var(--soft);font-weight:700}
 <div class="modal hidden" id="mpick"><div class="card"><h3 style="margin:0;color:var(--blue)">¿A quién le pasás la pelota?</h3><div class="pick" id="pick"></div><button class="btn ghost" style="margin-top:12px" id="pcancel">Cancelar</button></div></div>
 <div class="modal hidden" id="mover"><div class="card">
   <div class="lbl" style="margin-top:0">Fin de la partida</div>
-  <div id="wch" style="width:90px;height:180px;margin:0 auto"></div>
+  <div id="wch" style="width:120px;height:180px;margin:0 auto"></div>
   <h2 id="wtxt" style="margin:4px 0;color:var(--blue)"></h2>
   <p id="wsub" class="mut"></p>
   <button class="btn gold" id="wok">Ver tabla de posiciones</button> <button class="btn ghost" id="wclose">Cerrar</button>
@@ -326,57 +318,58 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",
 function hash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
 function lum(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255}
 
-// ---------- Personaje (más realista) ----------
-const SKIN=["#f1cfae","#e2b48d","#c98f62","#9b6542","#6e4328","#f6dcc4"],HAIR=["#1f150d","#3b2414","#5a3a1e","#8a5a2b","#c99a55","#111111","#6b4a2e"],BOOT=["#1b1b1b","#f2f2f2","#e2bd52","#ff6a2a","#2c7bd6","#d6305a"];
+// ---------- Personaje caricaturesco ----------
+const SKIN=["#f6d2b4","#eab78f","#d29a6c","#a8714a","#7a4b2c","#ffe0c7"],HAIR=["#2a1a10","#4a2c17","#6e4524","#a8682f","#e0b45c","#141414","#b8452a"],BOOT=["#1f1f1f","#ffffff","#f5c242","#ff6a2a","#2c7bd6","#e23b6a","#38d07a"];
+const OL="#2a2420";
 let uid=0;
 function charSVG(code,seed){
   const t=TEAM[code]||TEAMS[0],c1=t[2],c2=t[3],pat=t[4],sh=t[5],so=t[6],h=hash(seed||code),id="k"+(uid++);
-  const sk=SKIN[h%SKIN.length],hr=HAIR[(h>>3)%HAIR.length],style=(h>>6)%6,num=[10,9,7,11,8,5,4,3,6,2,14,19,23][(h>>9)%13],boot=BOOT[(h>>12)%BOOT.length],beard=(h>>15)%5===0;
+  const sk=SKIN[h%SKIN.length],hr=HAIR[(h>>3)%HAIR.length],style=(h>>6)%7,num=[10,9,7,11,8,5,4,3,6,2,14,19,23][(h>>9)%13],boot=BOOT[(h>>12)%BOOT.length],beard=(h>>15)%5===0;
   const trim=pat==="plain"?(lum(c1)>.6?"#1d2a44":"#ffffff"):c2,numc=lum(c1)>.6?(pat==="plain"?"#1d2a44":c2):"#ffffff";
   let p="";
-  if(pat==="vstripes")for(let x=36;x<66;x+=7)p+=`<rect x="${x}" y="58" width="3.5" height="56" fill="${c2}"/>`;
-  if(pat==="hoops")for(let y=66;y<114;y+=9)p+=`<rect x="30" y="${y}" width="40" height="4.5" fill="${c2}"/>`;
-  if(pat==="sash")p=`<path d="M33 60l9 0 26 52-9 0z" fill="${c2}"/>`;
-  if(pat==="checks")for(let y=58;y<114;y+=5)for(let x=32;x<68;x+=5)if(((x-32)/5+(y-58)/5)%2<1)p+=`<rect x="${x}" y="${y}" width="5" height="5" fill="${c2}"/>`;
-  let hairBack="",hairTop="";
-  if(style===0)hairTop=`<path d="M37.6 35c-.6-10 4.5-16 12.4-16s13 6 12.4 16c-2.2-5.6-6.4-8.2-12.4-8.2s-10.2 2.6-12.4 8.2z" fill="${hr}"/>`;
-  if(style===1)hairTop=`<path d="M38 33c0-8.6 5-13.4 12-13.4S62 24.4 62 33c-2.6-4.4-6.6-6.4-12-6.4S40.6 28.6 38 33z" fill="${hr}" opacity=".8"/>`;
-  if(style===2)hairTop=`<g fill="${hr}">${[[40,27],[44,22.5],[50,21],[56,22.5],[60,27],[42,24],[47,21.5],[53,21.5],[58,24],[38.6,31.5],[61.4,31.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3"/>`).join("")}</g>`;
-  if(style===3){hairBack=`<path d="M36.4 36c-1-12 4.6-17.6 13.6-17.6S64.6 24 63.6 36l1 18-5 1-1.6-14H42l-1.6 14-5-1z" fill="${hr}"/>`;hairTop=`<path d="M37.4 35c-.4-10 4.8-15.8 12.6-15.8S63 25 62.6 35c-3-5-6.8-7.6-12.6-7.6-4 0-7 1.2-9.2 3.4-1.4 1.4-2.6 2.8-3.4 4.2z" fill="${hr}"/>`}
-  if(style===4)hairTop=`<path d="M37.8 37c-.6-3 .4-6 1.8-8l1 7zM62.2 37c.6-3-.4-6-1.8-8l-1 7z" fill="${hr}"/>`;
-  if(style===5)hairTop=`<path d="M38 33c-1-9 4-15 12-15.6 3-.2 6 .6 8 2.4 3 2.4 4.4 6.6 4 13.2-2-4-4.4-6.4-7.6-7.2l-4.4 2.6-3-2.4c-4 .8-7 3.2-9 7z" fill="${hr}"/>`;
-  return `<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
-  <defs><clipPath id="${id}c"><path d="M33 61q17-5 34 0l-1 53H34z"/></clipPath>
-   <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
-   <radialGradient id="${id}f" cx="42%" cy="40%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>
-  <ellipse cx="50" cy="194" rx="20" ry="3.4" fill="#000" opacity=".28"/>
-  ${hairBack}
-  <g><path d="M37 130h10l-.6 18h-8.8z" fill="${sk}"/><path d="M37.4 146h9l-.6 37h-7.6z" fill="${so}"/><rect x="37.4" y="147" width="9" height="3" fill="${trim}" opacity=".9"/>
-   <path d="M37 182h10l1.4 7.6q-6 3-15.8 1.4 0-5.4 4.4-9z" fill="${boot}"/><path d="M34 190.2h14" stroke="#000" stroke-opacity=".35" stroke-width="1"/></g>
-  <g class="legR"><path d="M53 130h10l-.6 18h-8.8z" fill="${sk}"/><path d="M53.6 146h9l-.6 37h-7.6z" fill="${so}"/><rect x="53.6" y="147" width="9" height="3" fill="${trim}" opacity=".9"/>
-   <path d="M53 182h10q4.4 3.6 4.4 9-9.8 1.6-15.8-1.4z" fill="${boot}"/><path d="M52 190.2h14" stroke="#000" stroke-opacity=".35" stroke-width="1"/></g>
-  <path d="M34 110h32l2.4 23-15.4 1.4L50 125l-3 9.4-15.4-1.4z" fill="${sh}"/><path d="M34 110h32l2.4 23-15.4 1.4L50 125l-3 9.4-15.4-1.4z" fill="url(#${id}s)"/>
-  <path d="M33.4 113l-1.6 19M66.6 113l1.6 19" stroke="${trim}" stroke-width="1.6" opacity=".85"/>
-  <path d="M27 84q-4 16-2.6 31.4 1.4 4.6 5 2.6l1.4-16.6 3.4-15.6z" fill="${sk}"/><path d="M73 84q4 16 2.6 31.4-1.4 4.6-5 2.6l-1.4-16.6-3.4-15.6z" fill="${sk}"/>
-  <path d="M27 84q-4 16-2.6 31.4 1.4 4.6 5 2.6l1.4-16.6 3.4-15.6zM73 84q4 16 2.6 31.4-1.4 4.6-5 2.6l-1.4-16.6-3.4-15.6z" fill="url(#${id}s)"/>
-  <path d="M44.4 49h11.2v13H44.4z" fill="${sk}"/><path d="M44.4 53q5.6 4 11.2 0v3q-5.6 3-11.2 0z" fill="#000" opacity=".15"/>
-  <path d="M33 61q17-5 34 0l5.2 3 3.4 21-9.8 1.8-.8 27.2H34l-.8-27.2-9.8-1.8 3.4-21z" fill="${c1}"/>
+  if(pat==="vstripes")for(let x=37;x<66;x+=7)p+=`<rect x="${x}" y="60" width="3.6" height="42" fill="${c2}"/>`;
+  if(pat==="hoops")for(let y=70;y<102;y+=8)p+=`<rect x="24" y="${y}" width="52" height="4" fill="${c2}"/>`;
+  if(pat==="sash")p=`<path d="M33 64h9l26 38h-9z" fill="${c2}"/>`;
+  if(pat==="checks")for(let y=62;y<102;y+=5)for(let x=30;x<70;x+=5)if(((x-30)/5+(y-62)/5)%2<1)p+=`<rect x="${x}" y="${y}" width="5" height="5" fill="${c2}"/>`;
+  const S=`stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"`;
+  let back="",top="";
+  if(style===0)top=`<path d="M25 36l3-12 5 5 3-11 6 7 4-10 5 9 5-9 4 10 6-7 3 11 5-5 3 12c-6-7-14-10-25-10s-19 3-25 10z" fill="${hr}" ${S}/>`;
+  if(style===1)top=`<path d="M24.6 38c-1-16 10-25 25.4-25s26.4 9 25.4 25c-3-2-6-4-9-8-1 4-3 6-6 7-1-4-3-7-6-9-2 4-5 7-10 8 0-3-1-6-3-8-3 4-7 7-12 8-2-1-3-2-4-4z" fill="${hr}" ${S}/>`;
+  if(style===2){back=`<g fill="${hr}" ${S}>${[[26,30,11],[36,18,12],[50,14,13],[64,18,12],[74,30,11],[22,44,9],[78,44,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`}
+  if(style===3)top=`<path d="M44 14c2-5 10-5 12 0l1 18c-4-2-10-2-14 0z" fill="${hr}" ${S}/><path d="M26 38c1-3 2-5 4-7M74 38c-1-3-2-5-4-7" stroke="${hr}" stroke-width="3" stroke-linecap="round"/>`;
+  if(style===4)top=`<path d="M25.6 30c8-5 16-7 24.4-7s16.4 2 24.4 7l.4 6c-8-5-16-7-24.8-7s-16.8 2-24.8 7z" fill="${c2==="#ffffff"?c1:c2}" ${S}/>`;
+  if(style===5)top=`<path d="M25 37c-2-14 9-24 25-24 9 0 16 3 21 9 2-4 6-6 10-5-3 3-4 7-4 11l-1 9c-4-7-12-11-26-11-12 0-20 4-25 11z" fill="${hr}" ${S}/>`;
+  if(style===6){back=`<path d="M70 30c10 2 14 12 10 26-2 6-6 8-9 6 3-8 3-17-1-24z" fill="${hr}" ${S}/>`;top=`<path d="M25 38c-1-15 10-24 25-24s26 9 25 24c-6-7-15-10-25-10-5 0-9 1-13 3l-4-5-1 7c-3 1-5 3-7 5z" fill="${hr}" ${S}/>`}
+  return `<svg viewBox="0 0 100 150" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="${id}c"><path d="M36 66q14-5 28 0l2 34H34z"/></clipPath>
+   <radialGradient id="${id}h" cx="40%" cy="35%" r="70%"><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></radialGradient>
+   <linearGradient id="${id}j" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+  <ellipse cx="50" cy="145" rx="24" ry="4.5" fill="#000" opacity=".28"/>
+  <g><rect x="38.5" y="106" width="9" height="14" rx="3" fill="${sk}" ${S}/><rect x="38" y="118" width="10" height="16" rx="2" fill="${so}" ${S}/><rect x="38" y="119" width="10" height="3" fill="${trim}"/>
+   <path d="M49 132c1 5 0 9-3 10H34c-4 0-5-4-2-6 3-1 6-3 8-5z" fill="${boot}" ${S}/></g>
+  <g class="legR"><rect x="52.5" y="106" width="9" height="14" rx="3" fill="${sk}" ${S}/><rect x="52" y="118" width="10" height="16" rx="2" fill="${so}" ${S}/><rect x="52" y="119" width="10" height="3" fill="${trim}"/>
+   <path d="M51 132c-1 5 0 9 3 10h12c4 0 5-4 2-6-3-1-6-3-8-5z" fill="${boot}" ${S}/></g>
+  <path d="M33 97h34l3 15H55l-5-6-5 6H30z" fill="${sh}" ${S}/><path d="M33 97h34l3 15H55l-5-6-5 6H30z" fill="url(#${id}j)"/>
+  <circle cx="24.5" cy="94" r="5.4" fill="${sk}" ${S}/><circle cx="75.5" cy="94" r="5.4" fill="${sk}" ${S}/>
+  <path d="M36 66q14-5 28 0l10 6 3 15-10 2-1 11H34l-1-11-10-2 3-15z" fill="${c1}" ${S}/>
   <g clip-path="url(#${id}c)">${p}</g>
-  <path d="M23.4 85l9.8 1.8M76.6 85l-9.8 1.8" stroke="${trim}" stroke-width="2.4"/>
-  <path d="M33 61q17-5 34 0l5.2 3 3.4 21-9.8 1.8-.8 27.2H34l-.8-27.2-9.8-1.8 3.4-21z" fill="url(#${id}s)"/>
-  <path d="M43.4 60.6q6.6 6.6 13.2 0" fill="none" stroke="${trim}" stroke-width="2.6"/>
-  <text x="50" y="95" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="13" fill="${numc}" opacity=".92">${num}</text>
-  <ellipse cx="37.6" cy="38" rx="2.3" ry="4" fill="${sk}"/><ellipse cx="62.4" cy="38" rx="2.3" ry="4" fill="${sk}"/>
-  <path d="M38.4 35.6c0-9.2 5-14.6 11.6-14.6s11.6 5.4 11.6 14.6c0 6.4-1.8 10.8-5 13.6-2 1.8-4.2 2.8-6.6 2.8s-4.6-1-6.6-2.8c-3.2-2.8-5-7.2-5-13.6z" fill="${sk}"/>
-  <path d="M38.4 35.6c0-9.2 5-14.6 11.6-14.6s11.6 5.4 11.6 14.6c0 6.4-1.8 10.8-5 13.6-2 1.8-4.2 2.8-6.6 2.8s-4.6-1-6.6-2.8c-3.2-2.8-5-7.2-5-13.6z" fill="url(#${id}f)"/>
-  ${beard?`<path d="M39.6 41.6c1 5 3 8.4 6 10.4 2.6 1.4 5.2 1.4 7.8 0 3-2 5-5.4 6-10.4-1.6 3-3.6 4.6-6 5h-7.8c-2.4-.4-4.4-2-6-5z" fill="${hr}" opacity=".75"/>`:""}
-  ${hairTop}
-  <path d="M42.6 33.6q2.6-1.6 5 0M52.4 33.6q2.4-1.6 5 0" stroke="${hr}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
-  <ellipse cx="45.2" cy="37.2" rx="2.4" ry="1.5" fill="#fff"/><ellipse cx="54.8" cy="37.2" rx="2.4" ry="1.5" fill="#fff"/>
-  <circle cx="45.4" cy="37.2" r="1.2" fill="#3a2a1c"/><circle cx="55" cy="37.2" r="1.2" fill="#3a2a1c"/>
-  <circle cx="45.8" cy="36.8" r=".35" fill="#fff"/><circle cx="55.4" cy="36.8" r=".35" fill="#fff"/>
-  <path d="M50 38.4q-1.4 3.6-.2 5 1.4.6 2.2-.2" stroke="#000" stroke-opacity=".28" stroke-width=".9" fill="none" stroke-linecap="round"/>
-  <path d="M46.6 46.4q3.4 1.8 6.8 0" stroke="#8a4434" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  <path d="M23.4 84.6l10 2M76.6 84.6l-10 2" stroke="${trim}" stroke-width="3"/>
+  <path d="M36 66q14-5 28 0l10 6 3 15-10 2-1 11H34l-1-11-10-2 3-15z" fill="url(#${id}j)"/>
+  <path d="M36 66q14-5 28 0l10 6 3 15-10 2-1 11H34l-1-11-10-2 3-15z" fill="none" ${S}/>
+  <path d="M43 64.4q7 6 14 0" fill="none" stroke="${trim}" stroke-width="3"/>
+  <text x="50" y="90" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="13" fill="${numc}" stroke="${OL}" stroke-width=".5">${num}</text>
+  ${back}
+  <circle cx="25.5" cy="42" r="5.5" fill="${sk}" ${S}/><circle cx="74.5" cy="42" r="5.5" fill="${sk}" ${S}/>
+  <circle cx="50" cy="39" r="25" fill="${sk}" ${S}/><circle cx="50" cy="39" r="25" fill="url(#${id}h)"/>
+  ${beard?`<path d="M30 46c3 13 11 18 20 18s17-5 20-18c-4 6-9 8-12 8H42c-3 0-8-2-12-8z" fill="${hr}" opacity=".85" ${S}/>`:""}
+  ${top}
+  <path d="M36 33q5-4 10-1M54 32q5-3 10 1" stroke="${hr==="#e0b45c"?"#a0702a":hr}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="41.5" cy="42" rx="5.6" ry="6.8" fill="#fff" ${S}/><ellipse cx="58.5" cy="42" rx="5.6" ry="6.8" fill="#fff" ${S}/>
+  <circle cx="42.6" cy="43" r="3.4" fill="#3a2614"/><circle cx="57.4" cy="43" r="3.4" fill="#3a2614"/>
+  <circle cx="43.8" cy="41.4" r="1.3" fill="#fff"/><circle cx="58.6" cy="41.4" r="1.3" fill="#fff"/>
+  <circle cx="34" cy="51" r="3.4" fill="#ff7a7a" opacity=".35"/><circle cx="66" cy="51" r="3.4" fill="#ff7a7a" opacity=".35"/>
+  <path d="M49 48q-1.6 3 1.6 3.4" stroke="${OL}" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M42 54q8 8 16 0q-8 3.4-16 0z" fill="#7a2a2a" ${S} stroke-width="1.3"/><path d="M44 55q6 1.6 12 0" stroke="#fff" stroke-width="1.6"/>
   </svg>`;
 }
 
@@ -456,7 +449,7 @@ $("lcode").onkeydown=e=>{if(e.key==="Enter")$("unir").click()};
 $("lname").onkeydown=e=>{if(e.key==="Enter")$("crear").click()};
 $("volver").onclick=()=>{socket.emit("salirLiga");ligaId=null;L=null;S=null;history.replaceState(null,"","/pelota");show("inicio");loadLigas()};
 $("copy").onclick=async()=>{const link=location.origin+"/pelota?liga="+ligaId;try{await navigator.clipboard.writeText(link);$("copy").textContent="¡Link copiado!"}catch(e){$("copy").textContent=link}setTimeout(()=>$("copy").textContent="Copiar link de invitación",2500)};
-$("ren").onclick=()=>{$("lnm").contentEditable="true";$("lnm").focus()};
+$("ren").onclick=()=>{const n=window.prompt?null:null;$("lnm").contentEditable="true";$("lnm").focus();};
 $("lnm").onblur=()=>{if($("lnm").contentEditable==="true"){$("lnm").contentEditable="false";const n=$("lnm").textContent.trim();if(n&&L&&n!==L.name)socket.emit("renombrarLiga",n);else if(L)$("lnm").textContent=L.name}};
 $("lnm").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("lnm").blur()}};
 
@@ -515,7 +508,7 @@ socket.on("feed",f=>{
 socket.on("boom",b=>{
   clearTimeout(tickT);boomSound();
   const el=$("pitch").querySelector(`.pl[data-pid="${CSS.escape(b.pid)}"]`);
-  if(el){const x=document.createElement("div");x.className="boom";x.textContent="💥";x.style.left=el.style.left;x.style.top=(parseFloat(el.style.top)-6)+"%";$("pitch").appendChild(x);setTimeout(()=>x.remove(),1500)}
+  if(el){const x=document.createElement("div");x.className="boom";x.textContent="💥";x.style.left=el.style.left;x.style.top=(parseFloat(el.style.top)-8)+"%";$("pitch").appendChild(x);setTimeout(()=>x.remove(),1500)}
   $("ball").classList.add("hidden");
   $("pitch").classList.remove("shake");void $("pitch").offsetWidth;$("pitch").classList.add("shake");
   addFeed("sys",`💥 ¡Le explotó a <b>${esc(b.name)}</b>! ${b.lives>0?`Le quedan ${b.lives} ${b.lives===1?"vida":"vidas"}.`:"Queda eliminado."}`);
@@ -542,12 +535,42 @@ function renderLobby(){
   $("online").innerHTML=L.members.map(m=>`<span class="chip${S.online.includes(m.pid)?"":" off"}">${flagImg(m.country)}${esc(m.name)}${m.pid===L.owner?" 👑":""}${S.online.includes(m.pid)?' <span style="color:var(--ok)">●</span>':""}</span>`).join("");
   if(S.phase==="over"&&S.winner){const w=S.players.find(p=>p.pid===S.winner);$("lastwin").innerHTML=w?`<div class="winner"><div class="ch">${charSVG(w.country,w.pid)}</div><div><div class="lbl" style="margin:0">Última partida</div><b class="serif" style="font-size:22px;color:var(--blue)">🏆 Ganó ${esc(w.name)}</b><div class="mut" style="font-size:13px">${S.round} rondas. El líder puede iniciar la revancha.</div></div></div>`:""}else $("lastwin").innerHTML="";
 }
-function perimeter(n){
-  const W=160,H=100,x0=.09*W,x1=.91*W,y0=.3*H,y1=.84*H,w=x1-x0,h=y1-y0,P=2*(w+h);
-  return Array.from({length:n},(_,i)=>{let d=(i/n)*P+w/2; // empieza arriba al centro, sentido horario
-    d%=P;let x,y;
-    if(d<w){x=x0+d;y=y0}else if(d<w+h){x=x1;y=y0+(d-w)}else if(d<2*w+h){x=x1-(d-w-h);y=y1}else{x=x0;y=y1-(d-2*w-h)}
-    return{x:x/W*100,y:y/H*100}});
+// ---------- Cancha en perspectiva (un pedazo cuadrado de cancha, con relieve) ----------
+const ZF=1.75,ZN=1,YT=10,YB=62;            // profundidad lejos/cerca y alto en pantalla
+function proj(u,v){ // u: izquierda→derecha, v: fondo(0)→frente(1). Devuelve x,y en unidades del viewBox 100x72 y la escala
+  const z=ZF*(1-v)+ZN*v,s=1/z,sF=1/ZF,sN=1/ZN,k=(s-sF)/(sN-sF);
+  return{x:50+(u-.5)*94*(s/sN),y:YT+(YB-YT)*k,s:s/sN};
+}
+function drawField(){
+  const P=(u,v)=>{const p=proj(u,v);return p.x.toFixed(2)+","+p.y.toFixed(2)};
+  let g=`<defs><linearGradient id="fside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d6a39"/><stop offset=".35" stop-color="#5a4127"/><stop offset="1" stop-color="#3b2a19"/></linearGradient>
+    <radialGradient id="flight" cx="50%" cy="60%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>`;
+  // costado frontal (espesor del terreno) y laterales
+  const a=proj(0,1),b=proj(1,1),c=proj(1,0),d=proj(0,0),T=5;
+  g+=`<polygon points="${a.x},${a.y} ${b.x},${b.y} ${b.x},${b.y+T} ${a.x},${a.y+T}" fill="url(#fside)"/>`;
+  g+=`<polygon points="${d.x},${d.y} ${a.x},${a.y} ${a.x},${a.y+T} ${d.x},${d.y+T*.55}" fill="#24502c"/><polygon points="${c.x},${c.y} ${b.x},${b.y} ${b.x},${b.y+T} ${c.x},${c.y+T*.55}" fill="#24502c"/>`;
+  // franjas de césped (se achican hacia el fondo)
+  const N=10;for(let i=0;i<N;i++)g+=`<polygon points="${P(0,i/N)} ${P(1,i/N)} ${P(1,(i+1)/N)} ${P(0,(i+1)/N)}" fill="${i%2?"#4c9e5d":"#409052"}"/>`;
+  g+=`<polygon points="${P(0,0)} ${P(1,0)} ${P(1,1)} ${P(0,1)}" fill="url(#flight)"/>`;
+  // líneas: borde, mitad de cancha, círculo central y medialunas de las áreas
+  const line=pts=>`<polyline points="${pts.map(([u,v])=>P(u,v)).join(" ")}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".55" stroke-linejoin="round"/>`;
+  const m=.06;g+=line([[m,m],[1-m,m],[1-m,1-m],[m,1-m],[m,m]]);
+  g+=line([[.5,m],[.5,1-m]]);
+  const circ=(cu,cv,r,a0,a1)=>{const pts=[];for(let k=0;k<=40;k++){const t=a0+(a1-a0)*k/40;pts.push([cu+r*Math.cos(t),cv+r*Math.sin(t)])}return pts};
+  g+=line(circ(.5,.5,.17,0,Math.PI*2));
+  const cp=proj(.5,.5);g+=`<ellipse cx="${cp.x}" cy="${cp.y}" rx="${.9*cp.s}" ry="${.6*cp.s}" fill="#fff" opacity=".85"/>`;
+  g+=line([[m,.3],[.2,.3],[.2,.7],[m,.7]])+line([[1-m,.3],[.8,.3],[.8,.7],[1-m,.7]]);
+  g+=line(circ(.2,.5,.1,-Math.PI/2.6,Math.PI/2.6))+line(circ(.8,.5,.1,Math.PI-Math.PI/2.6,Math.PI+Math.PI/2.6));
+  // banderines en las esquinas
+  for(const [u,v] of [[m,m],[1-m,m],[1-m,1-m],[m,1-m]]){const q=proj(u,v),h=5*q.s;g+=`<line x1="${q.x}" y1="${q.y}" x2="${q.x}" y2="${q.y-h}" stroke="#eee" stroke-width="${.5*q.s}"/><path d="M${q.x} ${q.y-h}l${2.4*q.s} ${.9*q.s}-${2.4*q.s} ${.9*q.s}z" fill="#e2bd52"/>`}
+  $("field").innerHTML=g;
+}
+drawField();
+function perimeter(n){ // lugares alrededor de la cancha, en sentido horario visto desde arriba
+  const u0=.14,u1=.86,v0=.16,v1=.9,w=u1-u0,h=v1-v0,P=2*(w+h);
+  return Array.from({length:n},(_,i)=>{let d=((i/n)*P+w/2)%P,u,v;
+    if(d<w){u=u0+d;v=v0}else if(d<w+h){u=u1;v=v0+(d-w)}else if(d<2*w+h){u=u1-(d-w-h);v=v1}else{u=u0;v=v1-(d-2*w-h)}
+    const p=proj(u,v);return{u,v,x:p.x,y:p.y/72*100,s:p.s}});
 }
 let builtFor="",lastHolder=null;
 const CARDINFO={reversa:["🔄","Reversa"],mas2:["+2","Pasar 2 pelotas"],mas4:["+4","Pasar 4 pelotas"],cambio:["🔀","Cambiar consigna"],elegir:["🎯","Pasar a otro jugador"],bomba:["💣","Pelota a punto de explotar"]};
@@ -555,7 +578,7 @@ function renderGame(prev){
   const ps=S.players,pos=perimeter(ps.length),key=ps.map(p=>p.pid).join(",");
   if(builtFor!==key){
     $("pitch").querySelectorAll(".pl").forEach(e=>e.remove());
-    ps.forEach((p,i)=>{const d=document.createElement("div");d.className="pl";d.dataset.pid=p.pid;d.style.left=pos[i].x+"%";d.style.top=pos[i].y+"%";
+    ps.forEach((p,i)=>{const d=document.createElement("div");d.className="pl";d.dataset.pid=p.pid;d.style.left=pos[i].x+"%";d.style.top=pos[i].y+"%";d.style.width=(10.5*pos[i].s)+"%";d.style.zIndex=2+Math.round(pos[i].v*10);
       d.innerHTML=`${charSVG(p.country,p.pid)}<div class="tag">${flagImg(p.country)}<span></span></div><div class="sub"></div>`;
       d.querySelector(".tag span").textContent=p.name;$("pitch").appendChild(d)});
     builtFor=key;
@@ -566,7 +589,7 @@ function renderGame(prev){
     d.classList.toggle("hold",p.pid===S.holder&&S.phase==="playing");d.classList.toggle("hot",hot);
     d.querySelector(".sub").textContent=p.alive?"❤️".repeat(p.lives)+"🖤".repeat(Math.max(0,3-p.lives))+(p.cards?`  🃏${p.cards}`:""):"Eliminado"});
   const hi=ps.findIndex(p=>p.pid===S.holder),ball=$("ball");
-  if(hi>=0&&S.phase==="playing"){ball.classList.remove("hidden");ball.style.left=(pos[hi].x+3.2)+"%";ball.style.top=(pos[hi].y-.6)+"%"}
+  if(hi>=0&&S.phase==="playing"){const q=pos[hi],bp=proj(q.u+.045,q.v+.01);ball.classList.remove("hidden");ball.style.left=bp.x+"%";ball.style.top=(bp.y/72*100)+"%";ball.style.width=(4.6*q.s)+"%";ball.style.zIndex=3+Math.round(q.v*10)}
   ball.classList.toggle("hot",hot);
   const H=S.heat||0,HC=["#ff3d1f","#ffb37a","#ff8a3a","#ff4a1f","#d4140a"],HO=[0,.28,.5,.7,.86],GL=["0 0 0 #0000","0 0 8px 2px #ffb37a88","0 0 12px 4px #ff8a3aaa","0 0 18px 7px #ff4a1fcc","0 0 26px 11px #ff2a0add"];
   const hc=ball.querySelector(".heat");hc.setAttribute("fill",HC[H]);hc.style.opacity=HO[H];ball.querySelector("svg").style.boxShadow=GL[H];
