@@ -1,7 +1,9 @@
-// Templo del Gol — servidor de "Pelota Caliente"
-// Node.js + Express + Socket.IO. El servidor es la autoridad: controla turnos, mecha y respuestas.
+// Templo del Gol — servidor
+// Node.js + Express + Socket.IO. El servidor es la autoridad: ligas, turnos, mecha, cartas y respuestas.
+// Las ligas se guardan en MongoDB si existe la variable MONGODB_URI; si no, en un archivo local (ligas.json).
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
@@ -81,183 +83,320 @@ function matchAnswer(cat, text) {
   return best <= max && !tie ? hit : [];
 }
 
-// ---------- Salas ----------
-const FUSES = { corta: [10, 20], media: [18, 35], larga: [30, 55] };
-const LIVES = 3, MAX_PLAYERS = 8, MIN_PLAYERS = 3;
-const rooms = new Map();
-
-function newCode() {
-  const L = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  let c; do { c = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(""); } while (rooms.has(c));
-  return c;
+// ---------- Almacenamiento de ligas ----------
+const ligas = new Map(); // caché en memoria
+let db = null;
+const FILE = path.join(__dirname, "ligas.json");
+async function initStore() {
+  if (process.env.MONGODB_URI) {
+    try {
+      const { MongoClient } = require("mongodb");
+      const client = new MongoClient(process.env.MONGODB_URI);
+      await client.connect();
+      db = client.db("templo").collection("ligas");
+      console.log("Ligas: guardadas en MongoDB");
+      return;
+    } catch (e) { console.error("No se pudo conectar a MongoDB, uso archivo local:", e.message); }
+  }
+  try { for (const l of JSON.parse(fs.readFileSync(FILE, "utf8"))) ligas.set(l._id, l); } catch (e) {}
+  console.log("Ligas: guardadas en archivo local (se pierden si el servidor se reinicia)");
 }
+async function getLiga(id) {
+  if (ligas.has(id)) return ligas.get(id);
+  if (db) { const l = await db.findOne({ _id: id }); if (l) ligas.set(id, l); return l; }
+  return null;
+}
+let fileTimer = null;
+async function saveLiga(l) {
+  ligas.set(l._id, l);
+  if (db) { try { await db.replaceOne({ _id: l._id }, l, { upsert: true }); } catch (e) { console.error("Error guardando liga", e.message); } }
+  else { clearTimeout(fileTimer); fileTimer = setTimeout(() => fs.writeFile(FILE, JSON.stringify([...ligas.values()]), () => {}), 300); }
+}
+function newLigaId() {
+  const L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from(crypto.randomBytes(6), b => L[b % L.length]).join("");
+}
+
+// ---------- Cartas ----------
+const CARDS = {
+  reversa: { w: 22 }, mas2: { w: 20 }, cambio: { w: 22 }, elegir: { w: 20 }, bomba: { w: 14 }, mas4: { w: 2 }
+};
+function randomCard() {
+  const tot = Object.values(CARDS).reduce((a, c) => a + c.w, 0);
+  let r = Math.random() * tot;
+  for (const [k, c] of Object.entries(CARDS)) { r -= c.w; if (r <= 0) return k; }
+  return "reversa";
+}
+
+// ---------- Partidas (una sala en vivo por liga) ----------
+const FUSES = { corta: [10, 20], media: [18, 35], larga: [30, 55] };
+const HEAT = [0.3, 0.55, 0.75, 0.9]; // momentos (fracción de la mecha) en que la pelota se calienta un nivel
+const LIVES = 3, MAX_PLAYERS = 8, MIN_PLAYERS = 3, MAX_MEMBERS = 40;
+const rooms = new Map(); // ligaId -> sala
+
 function clean(s, n) { return String(s || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, n); }
-function publicState(room) {
+function room(ligaId) {
+  if (!rooms.has(ligaId)) rooms.set(ligaId, { id: ligaId, phase: "lobby", fuse: "media", lobby: [], online: new Map(), players: [], round: 0, catPool: [], timers: {} });
+  return rooms.get(ligaId);
+}
+function leaderOf(r, liga) {
+  const on = [...r.online.keys()];
+  if (on.includes(liga.owner)) return liga.owner;
+  const byJoin = liga.members.filter(m => on.includes(m.pid));
+  return byJoin.length ? byJoin[0].pid : liga.owner;
+}
+function member(liga, pid) { return liga.members.find(m => m.pid === pid); }
+
+function ligaPublic(liga) {
   return {
-    code: room.code, phase: room.phase, leader: room.leader, fuse: room.fuse, round: room.round,
-    players: room.players.map(p => ({ pid: p.pid, name: p.name, country: p.country, lives: p.lives, alive: p.lives > 0, connected: p.connected })),
-    holder: room.holder != null ? room.players[room.holder]?.pid : null,
-    category: room.cat ? { titulo: room.cat.titulo, tema: room.cat.tema, total: room.cat.respuestas.length } : null,
-    used: room.used ? [...room.used].map(i => room.cat.respuestas[i]) : [],
-    hurry: !!room.hurry, winner: room.winner || null
+    id: liga._id, name: liga.name, owner: liga.owner, createdAt: liga.createdAt,
+    members: liga.members.map(m => ({ pid: m.pid, name: m.name, country: m.country, ...(liga.stats[m.pid] || { wins: 0, games: 0, correct: 0, booms: 0 }) })),
+    history: liga.history.slice(-30).reverse()
   };
 }
-function broadcast(room) { io.to(room.code).emit("state", publicState(room)); }
-function aliveIdx(room) { return room.players.map((p, i) => (p.lives > 0 ? i : -1)).filter(i => i >= 0); }
-function nextAlive(room, from) {
-  const n = room.players.length;
-  for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (room.players[i].lives > 0) return i; }
+function roomPublic(r, liga) {
+  const st = {
+    phase: r.phase, fuse: r.fuse, leader: leaderOf(r, liga), round: r.round,
+    online: [...r.online.keys()], lobby: r.lobby.slice(),
+    players: r.players.map(p => ({ pid: p.pid, name: p.name, country: p.country, lives: p.lives, alive: p.lives > 0, connected: r.online.has(p.pid), cards: p.cards.length, correct: p.correct })),
+    holder: r.holder != null ? r.players[r.holder]?.pid : null,
+    dir: r.dir || 1, debt: r.debt || 0, heat: r.heat || 0,
+    category: r.cat ? { titulo: r.cat.titulo, tema: r.cat.tema, total: r.cat.respuestas.length } : null,
+    used: r.used ? r.used.size : 0, winner: r.winner || null
+  };
+  return st;
+}
+async function sendLiga(ligaId) { const l = await getLiga(ligaId); if (l) io.to("liga:" + ligaId).emit("liga", ligaPublic(l)); }
+async function sendRoom(r) {
+  const l = await getLiga(r.id); if (!l) return;
+  const st = roomPublic(r, l);
+  io.to("liga:" + r.id).emit("sala", st);
+  // cartas: cada jugador recibe solo las suyas
+  for (const p of r.players) for (const sid of r.online.get(p.pid) || []) io.to(sid).emit("cartas", p.cards);
+}
+function aliveIdx(r) { return r.players.map((p, i) => (p.lives > 0 ? i : -1)).filter(i => i >= 0); }
+function stepAlive(r, from, dir) {
+  const n = r.players.length;
+  for (let k = 1; k <= n; k++) { const i = (((from + dir * k) % n) + n) % n; if (r.players[i].lives > 0) return i; }
   return from;
 }
-function clearTimers(room) { for (const t of ["tExplode", "tHurry", "tNext", "tSkip"]) { clearTimeout(room[t]); room[t] = null; } }
-
-function startRound(room, starter) {
-  clearTimers(room);
-  room.round++;
-  if (!room.catPool.length) room.catPool = shuffle(CATEGORIES.map((_, i) => i));
-  room.cat = CATEGORIES[room.catPool.pop()];
-  room.used = new Set();
-  room.phase = "playing";
-  room.hurry = false;
-  room.holder = starter;
-  const [a, b] = FUSES[room.fuse] || FUSES.media;
-  const ms = (a + Math.random() * (b - a)) * 1000;
-  room.tHurry = setTimeout(() => { room.hurry = true; broadcast(room); }, ms * 0.72);
-  room.tExplode = setTimeout(() => explode(room), ms);
-  io.to(room.code).emit("round", { round: room.round });
-  broadcast(room);
-  skipIfGone(room);
-}
-function explode(room) {
-  clearTimers(room);
-  const p = room.players[room.holder];
-  p.lives = Math.max(0, p.lives - 1);
-  room.phase = "boom";
-  io.to(room.code).emit("boom", { pid: p.pid, name: p.name, lives: p.lives });
-  const alive = aliveIdx(room);
-  if (alive.length <= 1) {
-    room.phase = "over";
-    room.winner = alive.length ? room.players[alive[0]].pid : null;
-    room.holder = null;
-    setTimeout(() => broadcast(room), 2500);
-    broadcast(room);
-    return;
-  }
-  broadcast(room);
-  const starter = p.lives > 0 ? room.holder : nextAlive(room, room.holder);
-  room.tNext = setTimeout(() => startRound(room, starter), 4000);
-}
-function passBall(room) {
-  room.holder = nextAlive(room, room.holder);
-  broadcast(room);
-  skipIfGone(room);
-}
-function skipIfGone(room) {
-  // si el que tiene la pelota está desconectado, la pasa sola después de 2 s
-  clearTimeout(room.tSkip);
-  const h = room.players[room.holder];
-  if (room.phase === "playing" && h && !h.connected) room.tSkip = setTimeout(() => { if (room.phase === "playing") passBall(room); }, 2000);
-}
+function clearTimers(r) { for (const k in r.timers) clearTimeout(r.timers[k]); r.timers = {}; }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function newCategory(r) {
+  if (!r.catPool.length) r.catPool = shuffle(CATEGORIES.map((_, i) => i));
+  r.cat = CATEGORIES[r.catPool.pop()]; r.used = new Set();
+}
+function setFuse(r, ms) {
+  clearTimeout(r.timers.explode); for (let i = 0; i < 4; i++) clearTimeout(r.timers["h" + i]);
+  r.fuseStart = Date.now(); r.fuseMs = ms;
+  HEAT.forEach((f, i) => { if (r.heat <= i) r.timers["h" + i] = setTimeout(() => { r.heat = Math.max(r.heat, i + 1); sendRoom(r); }, ms * f); });
+  r.timers.explode = setTimeout(() => explode(r), ms);
+}
+function startRound(r, starter) {
+  clearTimers(r);
+  r.round++; newCategory(r);
+  r.phase = "playing"; r.heat = 0; r.debt = 0; r.holder = starter;
+  const [a, b] = FUSES[r.fuse] || FUSES.media;
+  setFuse(r, (a + Math.random() * (b - a)) * 1000);
+  io.to("liga:" + r.id).emit("ronda", { round: r.round });
+  sendRoom(r); skipIfGone(r);
+}
+async function explode(r) {
+  clearTimers(r);
+  const p = r.players[r.holder];
+  p.lives = Math.max(0, p.lives - 1); p.booms++;
+  r.phase = "boom"; r.heat = 4; r.debt = 0;
+  io.to("liga:" + r.id).emit("boom", { pid: p.pid, name: p.name, lives: p.lives });
+  const alive = aliveIdx(r);
+  if (alive.length <= 1) { await finishGame(r, alive.length ? r.players[alive[0]].pid : null); return; }
+  sendRoom(r);
+  const starter = p.lives > 0 ? r.holder : stepAlive(r, r.holder, r.dir);
+  r.timers.next = setTimeout(() => startRound(r, starter), 4000);
+}
+async function finishGame(r, winnerPid) {
+  clearTimers(r);
+  r.phase = "over"; r.winner = winnerPid; r.holder = null;
+  const liga = await getLiga(r.id);
+  if (liga) {
+    for (const p of r.players) {
+      const s = liga.stats[p.pid] || (liga.stats[p.pid] = { wins: 0, games: 0, correct: 0, booms: 0 });
+      s.games++; s.correct += p.correct; s.booms += p.booms; if (p.pid === winnerPid) s.wins++;
+    }
+    liga.history.push({ at: Date.now(), winner: winnerPid, rounds: r.round, players: r.players.map(p => ({ pid: p.pid, name: p.name, country: p.country, correct: p.correct })) });
+    if (liga.history.length > 200) liga.history = liga.history.slice(-200);
+    await saveLiga(liga);
+    sendLiga(r.id);
+  }
+  sendRoom(r);
+}
+function passTo(r, idx) { r.holder = idx; sendRoom(r); skipIfGone(r); }
+function skipIfGone(r) {
+  clearTimeout(r.timers.skip);
+  const h = r.players[r.holder];
+  if (r.phase === "playing" && h && !r.online.has(h.pid)) r.timers.skip = setTimeout(() => { if (r.phase === "playing") { r.debt = 0; passTo(r, stepAlive(r, r.holder, r.dir)); } }, 2000);
+}
 
 io.on("connection", socket => {
-  let room = null, me = null;
-  const fail = msg => socket.emit("problem", msg);
+  let ligaId = null, pid = null;
+  const fail = msg => socket.emit("problema", msg);
 
-  function attach(r, p) {
-    room = r; me = p; p.connected = true; p.sid = socket.id;
-    socket.join(r.code);
-    socket.emit("joined", { code: r.code, pid: p.pid });
-    broadcast(r);
-  }
-
-  socket.on("create", ({ name, country, pid }) => {
-    name = clean(name, 16); country = clean(country, 8); pid = clean(pid, 40);
-    if (!name || !country || !pid) return fail("Completá tu nombre y elegí una bandera.");
-    const code = newCode();
-    const r = { code, phase: "lobby", leader: pid, fuse: "media", round: 0, players: [], catPool: [], holder: null };
-    rooms.set(code, r);
-    const p = { pid, name, country, lives: LIVES, connected: true };
-    r.players.push(p);
-    attach(r, p);
+  // Resumen de las ligas guardadas en este dispositivo
+  socket.on("misLigas", async (ids, cb) => {
+    if (!Array.isArray(ids) || typeof cb !== "function") return;
+    const out = [];
+    for (const id of ids.slice(0, 30)) { const l = await getLiga(clean(id, 8)); if (l) out.push({ id: l._id, name: l.name, members: l.members.length, games: l.history.length, online: rooms.get(l._id)?.online.size || 0 }); }
+    cb(out);
   });
 
-  socket.on("join", ({ code, name, country, pid }) => {
-    code = clean(code, 4).toUpperCase(); name = clean(name, 16); country = clean(country, 8); pid = clean(pid, 40);
-    const r = rooms.get(code);
-    if (!r) return fail("No existe una sala con ese código.");
-    const back = r.players.find(p => p.pid === pid);
-    if (back) return attach(r, back); // reconexión
-    if (!name || !country) return fail("Completá tu nombre y elegí una bandera.");
-    if (r.phase !== "lobby") return fail("Esa partida ya empezó. Esperá a que termine.");
-    if (r.players.length >= MAX_PLAYERS) return fail("La sala está llena (máximo 8 jugadores).");
-    if (r.players.some(p => p.country === country)) return fail("Esa bandera ya la eligió otro jugador. Elegí otra.");
-    if (r.players.some(p => p.name.toLowerCase() === name.toLowerCase())) return fail("Ya hay alguien con ese nombre en la sala.");
-    const p = { pid, name, country, lives: LIVES, connected: true };
-    r.players.push(p);
-    attach(r, p);
+  socket.on("crearLiga", async ({ name, pid: p, perfil }, cb) => {
+    name = clean(name, 30); p = clean(p, 40);
+    const n = clean(perfil?.name, 16), c = clean(perfil?.country, 8);
+    if (!name || !p || !n || !c) return fail("Completá el nombre de la liga, tu nombre y tu bandera.");
+    let id; do { id = newLigaId(); } while (await getLiga(id));
+    const liga = { _id: id, name, owner: p, createdAt: Date.now(), members: [{ pid: p, name: n, country: c, joinedAt: Date.now() }], stats: {}, history: [] };
+    await saveLiga(liga);
+    if (typeof cb === "function") cb({ id });
   });
 
-  socket.on("fuse", f => {
-    if (!room || room.leader !== me.pid || room.phase !== "lobby" || !FUSES[f]) return;
-    room.fuse = f; broadcast(room);
-  });
-
-  socket.on("start", () => {
-    if (!room || room.leader !== me.pid || room.phase !== "lobby") return;
-    room.players = room.players.filter(p => p.connected);
-    if (room.players.length < MIN_PLAYERS) return fail(`Se necesitan al menos ${MIN_PLAYERS} jugadores para empezar.`);
-    room.players.forEach(p => (p.lives = LIVES));
-    room.round = 0; room.winner = null; room.catPool = [];
-    startRound(room, Math.floor(Math.random() * room.players.length));
-  });
-
-  socket.on("answer", text => {
-    if (!room || room.phase !== "playing" || room.players[room.holder]?.pid !== me.pid) return;
-    text = clean(text, 60);
-    if (!text) return;
-    const hits = matchAnswer(room.cat, text);
-    if (!hits.length) return io.to(room.code).emit("feed", { ok: false, why: "no vale", pid: me.pid, name: me.name, text });
-    const i = hits.find(k => !room.used.has(k));
-    if (i === undefined) return io.to(room.code).emit("feed", { ok: false, why: "repetida", pid: me.pid, name: me.name, text: room.cat.respuestas[hits[0]] });
-    room.used.add(i);
-    io.to(room.code).emit("feed", { ok: true, pid: me.pid, name: me.name, text: room.cat.respuestas[i] });
-    if (room.used.size >= room.cat.respuestas.length) { // se agotó la lista: nueva consigna, sigue la misma mecha
-      if (!room.catPool.length) room.catPool = shuffle(CATEGORIES.map((_, k) => k));
-      room.cat = CATEGORIES[room.catPool.pop()]; room.used = new Set();
+  // Entrar a una liga (si no sos miembro y mandás perfil, te suma)
+  socket.on("entrarLiga", async ({ id, pid: p, perfil }, cb) => {
+    id = clean(id, 8).toUpperCase(); p = clean(p, 40);
+    const liga = await getLiga(id);
+    if (!liga) return cb && cb({ error: "No existe una liga con ese código." });
+    let m = member(liga, p);
+    if (!m) {
+      const n = clean(perfil?.name, 16), c = clean(perfil?.country, 8);
+      if (!n || !c) return cb && cb({ needProfile: true, name: liga.name });
+      if (liga.members.length >= MAX_MEMBERS) return cb && cb({ error: "La liga está llena." });
+      if (liga.members.some(x => x.name.toLowerCase() === n.toLowerCase())) return cb && cb({ error: "Ya hay alguien con ese nombre en la liga. Elegí otro." });
+      m = { pid: p, name: n, country: c, joinedAt: Date.now() };
+      liga.members.push(m); await saveLiga(liga);
     }
-    passBall(room);
+    if (ligaId) leave();
+    ligaId = id; pid = p;
+    socket.join("liga:" + id);
+    const r = room(id);
+    if (!r.online.has(pid)) r.online.set(pid, new Set());
+    r.online.get(pid).add(socket.id);
+    if (cb) cb({ ok: true });
+    socket.emit("liga", ligaPublic(liga));
+    sendLiga(id); sendRoom(r);
   });
 
-  socket.on("lobby", () => { // volver a jugar con la misma sala
-    if (!room || room.leader !== me.pid || room.phase !== "over") return;
-    clearTimers(room);
-    room.phase = "lobby"; room.holder = null; room.cat = null; room.used = null; room.winner = null;
-    room.players = room.players.filter(p => p.connected);
-    room.players.forEach(p => (p.lives = LIVES));
-    broadcast(room);
+  socket.on("perfil", async ({ name, country }) => {
+    if (!ligaId) return;
+    const liga = await getLiga(ligaId), m = member(liga, pid), r = room(ligaId);
+    if (!m || r.players.some(p => p.pid === pid) && r.phase !== "lobby" && r.phase !== "over") return fail("No podés cambiar tu perfil en medio de una partida.");
+    const n = clean(name, 16), c = clean(country, 8);
+    if (n && n.toLowerCase() !== m.name.toLowerCase() && liga.members.some(x => x.name.toLowerCase() === n.toLowerCase())) return fail("Ya hay alguien con ese nombre en la liga.");
+    if (n) m.name = n; if (c) m.country = c;
+    await saveLiga(liga); sendLiga(ligaId); sendRoom(r);
   });
 
-  socket.on("leave", () => leave(true));
-  socket.on("disconnect", () => leave(false));
+  socket.on("renombrarLiga", async name => {
+    if (!ligaId) return; const liga = await getLiga(ligaId);
+    if (liga.owner !== pid) return; name = clean(name, 30); if (!name) return;
+    liga.name = name; await saveLiga(liga); sendLiga(ligaId);
+  });
 
-  function leave(explicit) {
-    if (!room || !me || me.sid !== socket.id) return;
-    const r = room;
-    me.connected = false;
-    if (r.phase === "lobby" && explicit) r.players = r.players.filter(p => p !== me);
-    else if (explicit && r.phase !== "over") { me.lives = 0; if (r.players[r.holder] === me) passBall(r); }
-    if (r.leader === me.pid) { const nl = r.players.find(p => p.connected); if (nl) r.leader = nl.pid; }
-    socket.leave(r.code);
-    room = null; me = null;
-    if (!r.players.some(p => p.connected)) { setTimeout(() => { if (!r.players.some(p => p.connected)) { clearTimers(r); rooms.delete(r.code); } }, 5 * 60 * 1000); return; }
-    if (r.phase === "playing") {
-      if (aliveIdx(r).length <= 1) { clearTimers(r); r.phase = "over"; r.winner = r.players[aliveIdx(r)[0]]?.pid || null; r.holder = null; }
-      else skipIfGone(r);
+  // Sumarse / salir de la próxima partida
+  socket.on("cancha", async quiero => {
+    if (!ligaId) return; const r = room(ligaId);
+    if (r.phase !== "lobby" && r.phase !== "over") return;
+    if (r.phase === "over") { r.phase = "lobby"; r.players = []; r.winner = null; }
+    r.lobby = r.lobby.filter(x => x !== pid);
+    if (quiero) { if (r.lobby.length >= MAX_PLAYERS) return fail("La cancha está llena (máximo 8 jugadores)."); r.lobby.push(pid); }
+    sendRoom(r);
+  });
+
+  socket.on("mecha", async f => {
+    if (!ligaId || !FUSES[f]) return; const r = room(ligaId), liga = await getLiga(ligaId);
+    if (leaderOf(r, liga) !== pid || r.phase !== "lobby") return;
+    r.fuse = f; sendRoom(r);
+  });
+
+  socket.on("iniciar", async () => {
+    if (!ligaId) return; const r = room(ligaId), liga = await getLiga(ligaId);
+    if (leaderOf(r, liga) !== pid || (r.phase !== "lobby" && r.phase !== "over")) return;
+    const ids = r.lobby.filter(x => r.online.has(x) && member(liga, x));
+    if (ids.length < MIN_PLAYERS) return fail(`Se necesitan al menos ${MIN_PLAYERS} jugadores en la cancha para empezar.`);
+    r.players = ids.map(x => { const m = member(liga, x); return { pid: x, name: m.name, country: m.country, lives: LIVES, correct: 0, booms: 0, cards: [randomCard(), randomCard()] }; });
+    r.round = 0; r.winner = null; r.catPool = []; r.dir = 1;
+    startRound(r, Math.floor(Math.random() * r.players.length));
+  });
+
+  function holderOk(r) { return r.phase === "playing" && r.players[r.holder]?.pid === pid; }
+
+  socket.on("respuesta", text => {
+    if (!ligaId) return; const r = room(ligaId);
+    if (!holderOk(r)) return;
+    const me = r.players[r.holder];
+    text = clean(text, 60); if (!text) return;
+    const hits = matchAnswer(r.cat, text);
+    const feed = x => io.to("liga:" + r.id).emit("feed", { pid, name: me.name, ...x });
+    if (!hits.length) return feed({ ok: false, why: "no vale", text });
+    const i = hits.find(k => !r.used.has(k));
+    if (i === undefined) return feed({ ok: false, why: "repetida", text: r.cat.respuestas[hits[0]] });
+    r.used.add(i); me.correct++;
+    feed({ ok: true, text: r.cat.respuestas[i] });
+    if (r.used.size >= r.cat.respuestas.length) { newCategory(r); io.to("liga:" + r.id).emit("feed", { sys: true, text: "¡Se agotaron las respuestas! Nueva consigna." }); }
+    if (r.debt > 1) { r.debt--; sendRoom(r); return; } // todavía debe respuestas
+    r.debt = 0;
+    passTo(r, stepAlive(r, r.holder, r.dir));
+  });
+
+  socket.on("carta", ({ i, to }) => {
+    if (!ligaId) return; const r = room(ligaId);
+    if (!holderOk(r)) return;
+    const me = r.players[r.holder], card = me.cards[i];
+    if (!card) return;
+    const sys = text => io.to("liga:" + r.id).emit("feed", { sys: true, card, text });
+    const carry = r.debt > 0 ? r.debt : 0; // las respuestas pendientes viajan con la pelota
+    if (card === "cambio") {
+      newCategory(r); me.cards.splice(i, 1);
+      sys(`${me.name} usó Cambiar consigna: "${r.cat.titulo}"`);
+      io.to("liga:" + r.id).emit("consigna", {});
+      return sendRoom(r);
     }
-    broadcast(r);
+    let target;
+    if (card === "elegir") {
+      target = r.players.findIndex(p => p.pid === to);
+      if (target < 0 || target === r.holder || r.players[target].lives <= 0) return fail("Elegí a un jugador vivo.");
+    }
+    me.cards.splice(i, 1);
+    if (card === "reversa") { r.dir = -(r.dir || 1); target = stepAlive(r, r.holder, r.dir); r.debt = carry; sys(`${me.name} usó Reversa: ¡cambia el sentido!`); }
+    if (card === "mas2") { target = stepAlive(r, r.holder, r.dir); r.debt = carry + 2; sys(`${me.name} usó +2: ${r.players[target].name} tiene que dar ${r.debt} respuestas`); }
+    if (card === "mas4") { target = stepAlive(r, r.holder, r.dir); r.debt = carry + 4; sys(`${me.name} usó +4 🔥: ${r.players[target].name} tiene que dar ${r.debt} respuestas`); }
+    if (card === "elegir") { r.debt = carry; sys(`${me.name} le pasó la pelota a ${r.players[target].name}`); }
+    if (card === "bomba") {
+      target = stepAlive(r, r.holder, r.dir); r.debt = carry; r.heat = 4;
+      const left = Math.max(0, r.fuseMs - (Date.now() - r.fuseStart));
+      setFuse(r, Math.min(left, 3000 + Math.random() * 2000));
+      sys(`${me.name} pasó la pelota ¡a punto de explotar! 💣`);
+    }
+    passTo(r, target);
+  });
+
+  socket.on("salirLiga", () => leave());
+  socket.on("disconnect", () => leave());
+
+  async function leave() {
+    if (!ligaId) return;
+    const r = rooms.get(ligaId), id = ligaId, me = pid;
+    socket.leave("liga:" + id); ligaId = null; pid = null;
+    if (!r) return;
+    const s = r.online.get(me); if (s) { s.delete(socket.id); if (!s.size) r.online.delete(me); }
+    if (!r.online.has(me)) {
+      r.lobby = r.lobby.filter(x => x !== me || r.phase === "playing" || r.phase === "boom");
+      if (r.phase === "playing" || r.phase === "boom") {
+        // si se desconecta en medio de la partida, la pelota pasa sola cuando le toca (ver skipIfGone)
+        skipIfGone(r);
+      }
+    }
+    if (!r.online.size) { setTimeout(() => { if (!r.online.size) { clearTimers(r); rooms.delete(id); } }, 10 * 60 * 1000); }
+    sendRoom(r);
   }
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Templo del Gol escuchando en http://localhost:${PORT}`));
+initStore().then(() => server.listen(PORT, () => console.log(`Templo del Gol escuchando en http://localhost:${PORT}`)));

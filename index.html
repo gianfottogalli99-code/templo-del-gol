@@ -2,15 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tg_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Templo del Gol</title>
 <meta name="claude:search" content="Templo del Gol: portal de juegos de fútbol en español. Incluye La Cumbre de los 8000 y Pelota Caliente, un juego online de consignas para 3 a 8 jugadores. La Cumbre de los 8000, muestra un jugador histórico con su bandera y su posición, y lo ubicás en una de 19 categorías (ligas, Champions, selección, Mundiales, goles en contra, carrera) con multiplicadores para sumar sus goles reales hasta llegar a la meta. Diseño beige con detalles en azul y dorado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#efe4cf;--bg2:#e6d7bb;--card:#f8f1e3;--ink:#1d2a44;--mut:#6b6250;--line:#d6c29a;--blue:#1f3a6e;--blue2:#2c519a;--gold:#c9a13b;--gold2:#e2bd52;--ok:#2c7a4b;--bad:#b23a3a}
+:root{--bg:#efe4cf;--bg2:#e6d7bb;--card:#f8f1e3;--soft:#fffaf0;--ink:#1d2a44;--mut:#6b6250;--line:#d6c29a;--blue:#1f3a6e;--btn:#1f3a6e;--blue2:#2c519a;--gold:#c9a13b;--gold2:#e2bd52;--ok:#2c7a4b;--bad:#b23a3a;--glow:#f7eedc}
+[data-theme=dark]{--bg:#111725;--bg2:#1b2437;--card:#182033;--soft:#202a40;--ink:#ece3cf;--mut:#a9a08c;--line:#34425e;--blue:#9dbcf0;--btn:#2c519a;--blue2:#3a67bd;--gold:#d4ad45;--gold2:#e8c662;--ok:#4cc27e;--bad:#ff7a7a;--glow:#1a2238}
+#themebtn{position:fixed;top:12px;right:12px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:16px;color:var(--ink)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg) radial-gradient(900px 500px at 50% -150px,#f7eedc,transparent);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg) radial-gradient(900px 500px at 50% -150px,var(--glow),transparent);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
 h1,h2,.serif{font-family:"Playfair Display",Georgia,serif}
 .hidden{display:none!important}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -30,6 +33,7 @@ section{position:relative;z-index:1}
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<button id="themebtn" title="Modo claro / oscuro">🌙</button>
 <svg id="goat" viewBox="30 60 225 238" aria-hidden="true">
  <defs>
   <radialGradient id="fur" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#efe6d4"/><stop offset="1" stop-color="#cbbb9c"/></radialGradient>
@@ -77,7 +81,7 @@ section{position:relative;z-index:1}
 <!-- PANTALLA PRINCIPAL -->
 <style>
 #home{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 16px}
-.crest{width:96px;height:96px;border-radius:50%;background:var(--blue);border:4px solid var(--gold);display:grid;place-items:center;font-size:46px;box-shadow:0 6px 18px #1f3a6e40}
+.crest{width:96px;height:96px;border-radius:50%;background:var(--btn);border:4px solid var(--gold);display:grid;place-items:center;font-size:46px;box-shadow:0 6px 18px #1f3a6e40}
 .brand{font-size:clamp(40px,8vw,68px);font-weight:900;margin:14px 0 0;color:var(--blue);letter-spacing:.01em;text-align:center}
 .brand span{color:var(--gold)}
 .tag{color:var(--mut);margin:4px 0 30px;text-align:center}
@@ -87,7 +91,7 @@ section{position:relative;z-index:1}
 .gcard h2{margin:0;font-size:26px;color:var(--blue)}
 .gcard p{margin:0;color:var(--mut);font-size:14px}
 .gcard .meta{font-size:13px;color:var(--blue2);font-weight:600}
-.btn{background:var(--blue);color:#fff;border:2px solid var(--gold);border-radius:10px;font:inherit;font-weight:800;padding:11px 20px;cursor:pointer;margin-top:8px;transition:background .15s,transform .08s}
+.btn{background:var(--btn);color:#fff;border:2px solid var(--gold);border-radius:10px;font:inherit;font-weight:800;padding:11px 20px;cursor:pointer;margin-top:8px;transition:background .15s,transform .08s}
 .btn:hover{background:var(--blue2);transform:translateY(-1px)}
 .gcard.soon{opacity:.6;border-top-color:var(--line)}
 .gcard.soon .btn{background:var(--bg2);color:var(--mut);border-color:var(--line);cursor:default}
@@ -106,8 +110,8 @@ section{position:relative;z-index:1}
     </div>
     <div class="gcard">
       <h2>Pelota Caliente</h2>
-      <div class="meta">3 a 8 jugadores · online · consignas de fútbol</div>
-      <p>Sale una consigna y la pelota arde: escribí una respuesta válida y pasala antes de que explote. Si te explota en las manos, perdés una vida. ¡Gana el último en pie!</p>
+      <div class="meta">Crea tu Liga · 3 a 8 jugadores · cartas y tablas</div>
+      <p>Armá tu liga con amigos: sale una consigna, la pelota arde y hay que responder y pasarla antes de que explote. Con cartas, tabla de posiciones y de goleadores.</p>
       <a class="btn" href="/pelota" style="text-decoration:none;text-align:center">Entrar al juego</a>
     </div>
   </div>
@@ -127,13 +131,13 @@ section{position:relative;z-index:1}
 .total .s{color:var(--mut);font-size:13px}
 select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit;padding:1px 4px}
 .bar{height:12px;background:var(--bg2);border-radius:7px;overflow:hidden;margin:10px 0 16px;border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--blue2) 60%,var(--gold));transition:width .4s}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--btn),var(--blue2) 60%,var(--gold));transition:width .4s}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;margin-bottom:16px;box-shadow:0 6px 18px #6b5a301a;border-top:5px solid var(--gold)}
 .card .lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
 .pl{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap}
 .pl img{width:66px;height:44px;object-fit:cover;border-radius:4px;box-shadow:0 2px 8px #0003;border:1px solid var(--line)}
 .pl .nm{font-family:"Playfair Display",Georgia,serif;font-size:34px;font-weight:900;color:var(--blue);line-height:1.1}
-.pos{display:inline-block;margin-top:8px;background:var(--blue);color:var(--gold2);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pos{display:inline-block;margin-top:8px;background:var(--btn);color:var(--gold2);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .hint{color:var(--mut);font-size:14px;margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .slot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;gap:3px;min-height:84px;transition:transform .08s,border-color .15s,box-shadow .15s}
@@ -146,7 +150,7 @@ select{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 .ce{width:24px;text-align:center;font-size:18px;flex:none}
 .mult.x1{background:var(--bg2);color:var(--mut)}
 .slot .empty{color:var(--mut);font-size:13px}
-.slot.filled{background:#fffaf0;border-color:var(--blue2);border-left:4px solid var(--blue)}
+.slot.filled{background:var(--soft);border-color:var(--blue2);border-left:4px solid var(--blue)}
 .slot .who{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .slot .who img{width:21px;height:14px;object-fit:cover;border-radius:2px}
 .slot .who small{color:var(--mut);font-weight:400}
@@ -275,6 +279,7 @@ $("again").onclick=start;
     if(!still)requestAnimationFrame(draw)}
   draw();})();
 $("goal").onchange=e=>{GOAL=+e.target.value;start()};
+(function(){const b=document.getElementById("themebtn"),d=document.documentElement,ic=()=>b.textContent=d.dataset.theme==="dark"?"☀️":"🌙";ic();b.onclick=()=>{d.dataset.theme=d.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("tg_theme",d.dataset.theme)}catch(e){}ic()}})();
 </script>
 </body>
 </html>

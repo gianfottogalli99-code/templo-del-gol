@@ -34,17 +34,31 @@ No hace falta saber programar. Son unos 15 minutos.
 5. Tocá **Create Web Service** (o **Deploy**). Vas a ver un registro que avanza. Cuando diga **Live** o **Your service is live**, listo.
 6. Arriba aparece tu link, algo como `https://templo-del-gol.onrender.com`. Ese es el sitio.
 
+## Paso 3 — Base de datos para las ligas (MongoDB Atlas, gratis)
+
+Sin este paso el juego anda igual, pero las ligas, las tablas y el historial se borran cada vez que Render reinicia o duerme el servidor.
+
+1. Creá una cuenta en <https://www.mongodb.com/cloud/atlas/register> y un cluster **M0 (Free)**.
+2. En **Database Access** creá un usuario con contraseña (anotala).
+3. En **Network Access** agregá la IP `0.0.0.0/0` (permite que Render se conecte).
+4. En **Connect → Drivers** copiá la cadena de conexión (`mongodb+srv://usuario:<password>@...`) y reemplazá `<password>` por la contraseña.
+5. En Render, abrí el servicio → **Environment** → **Add Environment Variable**: nombre `MONGODB_URI`, valor la cadena del paso 4 → **Save, rebuild and deploy**.
+
+En el registro de Render tiene que aparecer "Ligas: guardadas en MongoDB".
+
 ## Cómo se juega Pelota Caliente
 
-1. Uno entra a `TU-LINK/pelota`, pone su nombre, elige bandera y toca **Crear sala**: queda como **líder**.
-2. Toca **Copiar link de invitación** y lo manda por WhatsApp. Los demás entran, ponen nombre y bandera y tocan **Unirme** (o escriben el código de 4 letras).
-3. Con 3 o más jugadores, el líder elige la mecha (corta, media o larga) y toca **Iniciar juego**.
+1. Uno entra a `TU-LINK/pelota`, arma su jugador (nombre y selección) y crea su liga con **Crea tu Liga**: queda como **líder**.
+2. Toca **Copiar link de invitación** y lo manda por WhatsApp. Los demás entran, arman su jugador y tocan **Unirme**. La liga les queda guardada en ese dispositivo, en **Mis ligas**.
+3. Los que quieren jugar tocan **Entrar a la cancha**. Con 3 o más, el líder elige la mecha y toca **Iniciar juego**.
+4. Cada jugador recibe 2 cartas al azar: Reversa, +2, +4 (muy rara), Cambiar consigna, Pasar a otro jugador y Pelota a punto de explotar. Solo se usan cuando tenés la pelota.
+5. Cada partida suma a la **tabla de posiciones** (partidas ganadas) y a la **tabla de goleadores** (respuestas correctas).
 
 ## Cosas a tener en cuenta
 
 - **Plan gratis de Render**: si nadie entra durante 15 minutos, el servidor "se duerme". La primera persona que entre después va a esperar unos 30–60 segundos a que despierte. Después anda normal. Si querés que no se duerma nunca, Render tiene un plan pago (unos 7 USD por mes).
-- **Si reiniciás o actualizás el servidor**, las salas abiertas en ese momento se pierden (las partidas no se guardan).
-- **Para actualizar el sitio** (por ejemplo, cuando agreguemos más consignas): en GitHub entrá al repositorio, tocá **Add file → Upload files**, arrastrá los archivos nuevos (se reemplazan los que tienen el mismo nombre) y **Commit changes**. Render se actualiza solo en un par de minutos.
+- **Si reiniciás o actualizás el servidor**, la partida que se esté jugando en ese momento se corta (las ligas y tablas quedan guardadas si configuraste MongoDB).
+- **Para actualizar el sitio** (por ejemplo, cuando agreguemos más consignas): en GitHub entrá al repositorio, tocá **Add file → Upload files**, arrastrá los archivos nuevos (se reemplazan los que tienen el mismo nombre) y **Commit changes**. Después, en Render, tocá **Manual Deploy → Deploy latest commit**.
 
 ## Dónde están las cosas
 

@@ -4,26 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pelota Caliente – Templo del Gol</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("tg_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#efe4cf;--bg2:#e6d7bb;--card:#f8f1e3;--ink:#1d2a44;--mut:#6b6250;--line:#d6c29a;--blue:#1f3a6e;--blue2:#2c519a;--gold:#c9a13b;--gold2:#e2bd52;--ok:#2c7a4b;--bad:#b23a3a;--fire:#e8501f}
+:root{--bg:#efe4cf;--bg2:#e6d7bb;--card:#f8f1e3;--soft:#fffaf0;--ink:#1d2a44;--mut:#6b6250;--line:#d6c29a;--blue:#1f3a6e;--btn:#1f3a6e;--blue2:#2c519a;--gold:#c9a13b;--gold2:#e2bd52;--ok:#2c7a4b;--bad:#b23a3a;--fire:#e8501f;--glow:#f7eedc;--shadow:#6b5a3020}
+[data-theme=dark]{--bg:#111725;--bg2:#1b2437;--card:#182033;--soft:#202a40;--ink:#ece3cf;--mut:#a9a08c;--line:#34425e;--blue:#9dbcf0;--btn:#2c519a;--blue2:#3a67bd;--gold:#d4ad45;--gold2:#e8c662;--ok:#4cc27e;--bad:#ff7a7a;--glow:#1a2238;--shadow:#00000060}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg) radial-gradient(900px 500px at 50% -150px,#f7eedc,transparent);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+body{margin:0;background:var(--bg) radial-gradient(900px 500px at 50% -150px,var(--glow),transparent);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;transition:background .3s,color .3s}
 h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,serif}
 .hidden{display:none!important}
-.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 40px;position:relative;z-index:1}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px;position:relative;z-index:1}
 #confetti{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.btn{background:var(--blue);color:#fff;border:2px solid var(--gold);border-radius:10px;font:inherit;font-weight:800;padding:11px 20px;cursor:pointer;transition:background .15s,transform .08s}
-.btn:hover:not(:disabled){background:var(--blue2);transform:translateY(-1px)}
+.btn{background:var(--btn);color:#fff;border:2px solid var(--gold);border-radius:10px;font:inherit;font-weight:800;padding:10px 18px;cursor:pointer;transition:filter .15s,transform .08s;text-decoration:none;display:inline-block;text-align:center}
+.btn:hover:not(:disabled){filter:brightness(1.15);transform:translateY(-1px)}
 .btn:disabled{background:var(--bg2);color:var(--mut);border-color:var(--line);cursor:default}
-.btn.gold{background:var(--gold);color:#2a2000;border-color:var(--blue)}
+.btn.gold{background:var(--gold);color:#2a2000;border-color:var(--btn)}
 .btn.ghost{background:none;color:var(--blue);border:1px solid var(--line);font-weight:600;padding:6px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 6px 18px #6b5a301a}
-input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fffaf0;color:var(--ink);width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:16px;padding:18px;box-shadow:0 6px 18px var(--shadow)}
+input[type=text]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);width:100%}
 input[type=text]:focus{outline:2px solid var(--gold);border-color:var(--gold)}
-select{background:#fffaf0;color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;padding:6px 8px}
-.err{color:var(--bad);font-weight:600;min-height:1.4em;margin-top:8px}
+select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:8px;font:inherit;padding:6px 8px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin-top:6px}
+.lbl{font-size:12px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 4px}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -33,158 +38,259 @@ select{background:#fffaf0;color:var(--ink);border:1px solid var(--line);border-r
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .title{margin:0;font-size:30px;color:var(--blue)}
 .title span{color:var(--fire)}
-.mute{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:16px}
+.icons{display:flex;gap:6px}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:16px;color:var(--ink)}
 </style>
 <div class="wrap">
 <div class="top">
-  <a class="btn ghost" href="/" style="text-decoration:none">← Templo del Gol</a>
+  <a class="btn ghost" href="/">← Templo del Gol</a>
   <h1 class="title">Pelota <span>Caliente</span> 🔥</h1>
-  <button class="mute" id="mute" title="Sonido">🔊</button>
+  <div class="icons"><button class="ib" id="theme" title="Modo claro / oscuro">🌙</button><button class="ib" id="mute" title="Sonido">🔊</button></div>
 </div>
 
-<!-- ENTRADA -->
+<!-- ============ INICIO: perfil + mis ligas ============ -->
 <style>
-#entry{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}
-@media(max-width:760px){#entry{grid-template-columns:1fr}}
-.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px;margin-top:6px}
-.flag{border:2px solid transparent;border-radius:8px;background:#fffaf0;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:10px;color:var(--mut)}
+#inicio{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){#inicio{grid-template-columns:1fr}}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px;max-height:250px;overflow:auto;padding:4px;margin-top:6px}
+.flag{border:2px solid transparent;border-radius:8px;background:var(--soft);padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:10px;color:var(--mut)}
 .flag img{width:42px;height:28px;object-fit:cover;border-radius:3px;border:1px solid var(--line)}
-.flag.sel{border-color:var(--gold);background:#fff3d6;box-shadow:0 0 0 2px var(--blue) inset}
-.flag:disabled{opacity:.3;cursor:not-allowed}
-.lbl{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin:12px 0 4px}
-.preview{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.preview .pv{width:150px;height:200px}
-.rowj{display:flex;gap:8px;margin-top:8px}
-.rowj input{text-transform:uppercase;letter-spacing:.2em;font-weight:800;max-width:130px}
-.or{color:var(--mut);text-align:center;margin:10px 0}
+.flag.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--btn) inset}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:start}
+.pv{width:120px;height:240px}
+.ligas{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.liga-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--btn);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit;text-align:left;width:100%}
+.liga-row:hover{border-left-color:var(--gold)}
+.liga-row b{font-family:"Playfair Display",Georgia,serif;font-size:19px;color:var(--blue)}
+.liga-row small{color:var(--mut);display:block}
+.row{display:flex;gap:8px}
+.invite{background:var(--gold);color:#2a2000;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:14px}
 </style>
-<section id="entry">
+<div id="invite" class="invite hidden"></div>
+<section id="inicio">
   <div class="card">
-    <h2 style="margin:0 0 4px;color:var(--blue)">Entrá a la cancha</h2>
-    <p style="margin:0;color:var(--mut);font-size:14px">Cada ronda sale una consigna. Escribí una respuesta válida y la pelota pasa al siguiente. Si te explota en las manos, perdés una vida. Gana el último en pie.</p>
-    <div class="lbl">Tu nombre</div>
-    <input type="text" id="name" maxlength="16" placeholder="Ej: Juan">
-    <div class="lbl">Elegí la selección que representás</div>
-    <div class="flags" id="flags"></div>
-    <div class="err" id="err1"></div>
-    <button class="btn gold" id="create" style="width:100%">Crear sala (serás el líder)</button>
-    <div class="or">o unite a una sala con su código</div>
-    <div class="rowj"><input type="text" id="code" maxlength="4" placeholder="CÓDIGO"><button class="btn" id="join" style="flex:1">Unirme</button></div>
+    <h2 style="margin:0;color:var(--blue)">Tu jugador</h2>
+    <p class="mut" style="margin:2px 0 0;font-size:14px">Queda guardado en este dispositivo y se usa al crear o unirte a una liga.</p>
+    <div class="prof">
+      <div>
+        <div class="lbl">Tu nombre</div>
+        <input type="text" id="name" maxlength="16" placeholder="Ej: Juan">
+        <div class="lbl">La selección que representás</div>
+        <div class="flags" id="flags"></div>
+      </div>
+      <div style="text-align:center"><div class="pv" id="pv"></div><div class="mut" id="pvc" style="font-size:13px"></div></div>
+    </div>
   </div>
-  <div class="card preview">
-    <div class="pv" id="pv"></div>
-    <div id="pvname" class="serif" style="font-size:20px;font-weight:900;color:var(--blue)"></div>
-    <div id="pvcountry" style="color:var(--mut);font-size:14px"></div>
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <h2 style="margin:0;color:var(--blue)">Mis ligas</h2>
+      <div class="ligas" id="misligas"><div class="mut">Todavía no estás en ninguna liga.</div></div>
+    </div>
+    <div class="card">
+      <h2 style="margin:0;color:var(--blue)">Crea tu Liga</h2>
+      <p class="mut" style="margin:2px 0 8px;font-size:14px">Ponele nombre, invitá a tus amigos y llevá la tabla de posiciones y de goleadores.</p>
+      <div class="row"><input type="text" id="lname" maxlength="30" placeholder="Ej: Los Pibes del Barrio"><button class="btn gold" id="crear">Crear</button></div>
+      <div class="lbl">¿Te pasaron un código?</div>
+      <div class="row"><input type="text" id="lcode" maxlength="6" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.2em;font-weight:800"><button class="btn" id="unir">Unirme</button></div>
+      <div class="err" id="err1"></div>
+    </div>
   </div>
 </section>
 
-<!-- SALA DE ESPERA -->
+<!-- ============ LIGA ============ -->
 <style>
-.codebox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}
-.code{font-size:44px;font-weight:900;letter-spacing:.25em;color:var(--blue);font-family:"Playfair Display",Georgia,serif}
-.code small{display:block;font:600 12px Inter,sans-serif;letter-spacing:.1em;color:var(--mut);text-transform:uppercase}
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.slot{background:#fffaf0;border:1px dashed var(--line);border-radius:14px;padding:8px;text-align:center;min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
-.slot.on{border:1px solid var(--line);border-bottom:4px solid var(--blue)}
-.slot .ch{width:84px;height:112px}
-.slot .nm{font-weight:800;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:4px}
-.slot .nm img{width:18px;height:12px;border-radius:2px}
-.crown{color:var(--gold);font-size:12px;font-weight:800}
-@media(max-width:600px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lhead h2{margin:0;font-size:32px;color:var(--blue);display:flex;align-items:center;gap:8px}
+.lhead .code{font-weight:800;letter-spacing:.2em;color:var(--mut);font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tab{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}
+.tab.on{background:var(--btn);color:#fff;border-color:var(--gold)}
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:8px;border-bottom:2px solid var(--gold)}
+table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
+table.t td.n{font-variant-numeric:tabular-nums;text-align:right}
+table.t th.n{text-align:right}
+table.t tr.me td{background:var(--soft);font-weight:700}
+.pos{font-weight:900;color:var(--blue);width:36px}
+.who{display:flex;align-items:center;gap:8px;font-weight:600}
+.who img{width:22px;height:15px;border-radius:2px;object-fit:cover;border:1px solid var(--line)}
+.medal{font-size:18px}
+.hist{display:flex;flex-direction:column;gap:8px}
+.hist li{list-style:none;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.hist{padding:0;margin:0}
 </style>
-<section id="lobby" class="hidden">
+<section id="liga" class="hidden">
   <div class="card">
-    <div class="codebox">
-      <div class="code"><small>Código de la sala</small><span id="lcode"></span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="copy">Copiar link de invitación</button><button class="btn ghost" id="leave">Salir</button></div>
+    <div class="lhead">
+      <div><h2><span id="lnm"></span> <button class="ib hidden" id="ren" title="Cambiar nombre" style="font-size:13px">✏️</button></h2><div class="code">CÓDIGO <span id="lid"></span> · <span id="lmem"></span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="copy">Copiar link de invitación</button><button class="btn ghost" id="volver">Mis ligas</button></div>
     </div>
-    <div class="slots" id="slots"></div>
-    <div class="ctrl">
-      <div id="fusebox">Mecha: <select id="fuse"><option value="corta">Corta (10–20 s)</option><option value="media">Media (18–35 s)</option><option value="larga">Larga (30–55 s)</option></select></div>
-      <div id="waitmsg" style="color:var(--mut)"></div>
-      <button class="btn gold" id="start">Iniciar juego</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-t="partida">⚽ Partida</button><button class="tab" data-t="posiciones">🏆 Posiciones</button><button class="tab" data-t="goleadores">🥅 Goleadores</button><button class="tab" data-t="historial">📜 Historial</button><button class="tab" data-t="perfil">👤 Mi perfil</button>
+  </div>
+
+  <!-- lobby -->
+  <style>
+  .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+  @media(max-width:640px){.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .slot{background:var(--soft);border:1px dashed var(--line);border-radius:14px;padding:8px;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+  .slot.on{border:1px solid var(--line);border-bottom:4px solid var(--btn)}
+  .slot .ch{width:70px;height:140px}
+  .slot .nm{font-weight:800;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:4px}
+  .slot .nm img{width:18px;height:12px;border-radius:2px}
+  .crown{color:var(--gold);font-size:12px;font-weight:800}
+  .ctrl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+  .online{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}
+  .chip img{width:16px;height:11px;border-radius:2px}
+  .chip.off{opacity:.45}
+  .winner{display:flex;align-items:center;gap:14px;background:var(--soft);border:2px solid var(--gold);border-radius:14px;padding:10px 14px;margin-bottom:10px}
+  .winner .ch{width:56px;height:112px}
+  </style>
+  <div id="t-partida">
+    <div class="card" id="lobby">
+      <div id="lastwin"></div>
+      <div class="ctrl"><h3 style="margin:0;color:var(--blue)">En la cancha <span class="mut" id="cnt" style="font:600 14px Inter,sans-serif"></span></h3><button class="btn gold" id="toggle">Entrar a la cancha</button></div>
+      <div class="slots" id="slots"></div>
+      <div class="ctrl">
+        <div id="fusebox">Mecha: <select id="fuse"><option value="corta">Corta (10–20 s)</option><option value="media">Media (18–35 s)</option><option value="larga">Larga (30–55 s)</option></select></div>
+        <div id="waitmsg" class="mut"></div>
+        <button class="btn" id="start">Iniciar juego</button>
+      </div>
+      <div class="lbl" style="margin-top:16px">Miembros de la liga</div>
+      <div class="online" id="online"></div>
+      <div class="err" id="err2"></div>
     </div>
-    <div class="err" id="err2"></div>
+
+    <!-- juego -->
+    <style>
+    #game{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}
+    @media(max-width:900px){#game{grid-template-columns:1fr}}
+    .consigna{background:var(--btn);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 16px;text-align:center;margin-bottom:10px}
+    .consigna .tema{color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+    .consigna .txt{font-family:"Playfair Display",Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.15}
+    .consigna .info{font-size:12px;opacity:.85;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+    .pitch{position:relative;width:100%;aspect-ratio:16/10;border-radius:10px;background:repeating-linear-gradient(90deg,#3d8a4c 0 6.25%,#46965a 6.25% 12.5%);box-shadow:0 10px 30px #1f3a6e40, inset 0 0 40px #0003;border:6px solid #2f6b3b;overflow:visible}
+    .pitch svg.lines{position:absolute;inset:0;width:100%;height:100%}
+    .pl{position:absolute;transform:translate(-50%,-93%);width:8%;min-width:44px;z-index:2;transition:opacity .3s}
+    .pl svg{width:100%;height:auto;display:block;filter:drop-shadow(0 3px 2px #0006)}
+    .pl .tag{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;background:#f8f1e3ee;color:#1d2a44;border:1px solid #d6c29a;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap}
+    .pl .tag img{width:16px;height:11px;border-radius:2px}
+    .pl .sub{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:22px;font-size:11px;white-space:nowrap;color:#fff;text-shadow:0 1px 2px #000}
+    .pl.me .tag{background:#e2bd52;border-color:#1f3a6e}
+    .pl.dead{opacity:.35;filter:grayscale(1)}
+    .pl.off .tag:after{content:"📵";margin-left:3px}
+    .pl .legR{transform-origin:58px 122px}
+    .pl.hold .legR{animation:kick .8s infinite}
+    .pl.hold.hot .legR{animation-duration:.55s}
+    @keyframes kick{0%{transform:rotate(-30deg)}30%{transform:rotate(3deg)}75%{transform:rotate(0)}100%{transform:rotate(-30deg)}}
+    .ball{position:absolute;width:3.8%;min-width:22px;aspect-ratio:1;transform:translate(-50%,-100%);transition:left .4s cubic-bezier(.3,.7,.4,1),top .4s cubic-bezier(.3,.7,.4,1);z-index:3;pointer-events:none}
+    .ball .bob{width:100%;height:100%;animation:bob .8s infinite;position:relative}
+    .ball.hot .bob{animation-duration:.55s}
+    @keyframes bob{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.4,1)}50%{transform:translateY(-230%);animation-timing-function:cubic-bezier(.6,0,.8,.3)}100%{transform:translateY(0)}}
+    .ball svg{width:100%;height:100%;display:block;animation:spin 1s linear infinite;border-radius:50%;transition:box-shadow .6s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .ball .heat{transition:opacity .8s,fill .8s}
+    .ball .flames{position:absolute;left:50%;bottom:55%;width:150%;height:170%;transform:translateX(-50%);pointer-events:none;opacity:0;transition:opacity .8s}
+    .ball .flames i{position:absolute;bottom:0;border-radius:50% 50% 20% 20%/60% 60% 40% 40%;background:radial-gradient(ellipse at 50% 85%,#fff6b0 0,#ffb020 35%,#ff4b1f 70%,transparent 72%);animation:flick .28s ease-in-out infinite alternate;filter:blur(.4px)}
+    .ball .flames i:nth-child(1){left:28%;width:44%;height:100%}
+    .ball .flames i:nth-child(2){left:10%;width:34%;height:70%;animation-delay:.1s}
+    .ball .flames i:nth-child(3){right:10%;width:34%;height:75%;animation-delay:.18s}
+    @keyframes flick{from{transform:scaleY(.85) translateY(4%)}to{transform:scaleY(1.12) translateY(-4%)}}
+    .boom{position:absolute;font-size:clamp(60px,10vw,120px);transform:translate(-50%,-50%) scale(.2);z-index:5;pointer-events:none;animation:boom 1.4s ease-out forwards}
+    @keyframes boom{30%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+    .shake{animation:shake .5s}
+    @keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(5px,-2px)}}
+    .turn{margin-top:12px}
+    .turn .whoh{font-weight:800;color:var(--blue);margin-bottom:8px;text-align:center}
+    .turn .ans{display:flex;gap:8px}
+    .turn input{font-size:18px}
+    .turn.mine{border-top-color:var(--fire)}
+    .hand{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+    .ucard{width:104px;height:146px;border-radius:12px;border:3px solid #fff;box-shadow:0 4px 12px #0004;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;text-align:center;position:relative;transition:transform .12s}
+    .ucard:hover:not(:disabled){transform:translateY(-6px) rotate(-2deg)}
+    .ucard:disabled{opacity:.45;cursor:default;filter:grayscale(.4)}
+    .ucard .ic{font-size:34px;font-weight:900;line-height:1;font-family:"Playfair Display",Georgia,serif}
+    .ucard .tx{font-size:12px;font-weight:800;line-height:1.15}
+    .ucard:before{content:"";position:absolute;inset:8px;border-radius:50%/40%;border:2px solid #ffffff55;transform:rotate(-20deg)}
+    .c-reversa{background:linear-gradient(135deg,#2c519a,#1f3a6e)}.c-mas2{background:linear-gradient(135deg,#2c9a5b,#1d6e3e)}
+    .c-mas4{background:linear-gradient(135deg,#222,#000);border-color:#e2bd52!important}.c-mas4 .ic{color:#e2bd52}
+    .c-cambio{background:linear-gradient(135deg,#7b4bb8,#55308a)}.c-elegir{background:linear-gradient(135deg,#f08a24,#c2620f)}.c-bomba{background:linear-gradient(135deg,#e2402a,#a1200f)}
+    .nocards{color:var(--mut);font-size:13px;text-align:center}
+    .side h3{margin:0 0 8px;color:var(--blue);font-size:18px}
+    .feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:520px;overflow:auto}
+    .feed li{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
+    .feed li b{color:var(--blue)}
+    .feed li.ok{border-left:4px solid var(--ok)}
+    .feed li.no{border-left:4px solid var(--bad);color:var(--mut)}
+    .feed li.sys{border-left:4px solid var(--gold);font-weight:600}
+    .stat{color:var(--mut);font-size:13px;margin-bottom:8px}
+    .modal{position:fixed;inset:0;background:#0b1220aa;display:grid;place-items:center;z-index:20;padding:16px}
+    .modal .card{max-width:420px;width:100%;text-align:center}
+    .pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+    .pick button{display:flex;align-items:center;gap:8px;justify-content:center}
+    .pick img{width:20px;height:14px;border-radius:2px}
+    </style>
+    <section id="game" class="hidden">
+      <div>
+        <div class="consigna"><div class="tema" id="tema"></div><div class="txt" id="ctxt"></div><div class="info"><span id="ronda"></span><span id="sentido"></span><span id="deuda"></span></div></div>
+        <div class="pitch" id="pitch">
+          <svg class="lines" viewBox="0 0 160 100" preserveAspectRatio="none" fill="none" stroke="#ffffffb0" stroke-width=".55">
+            <rect x="4" y="4" width="152" height="92"/><line x1="80" y1="4" x2="80" y2="96"/>
+            <ellipse cx="80" cy="50" rx="11" ry="11"/><circle cx="80" cy="50" r=".8" fill="#fff"/>
+            <rect x="4" y="25" width="22" height="50"/><rect x="134" y="25" width="22" height="50"/>
+            <rect x="4" y="38" width="8" height="24"/><rect x="148" y="38" width="8" height="24"/>
+            <circle cx="19" cy="50" r=".7" fill="#fff"/><circle cx="141" cy="50" r=".7" fill="#fff"/>
+            <path d="M26 42a10 10 0 0 1 0 16M134 42a10 10 0 0 0 0 16"/>
+            <path d="M4 7a3 3 0 0 0 3-3M153 4a3 3 0 0 0 3 3M156 93a3 3 0 0 0-3 3M7 96a3 3 0 0 0-3-3"/>
+            <rect x="1.2" y="44" width="2.8" height="12" stroke="#fff" stroke-width=".8"/><rect x="156" y="44" width="2.8" height="12" stroke="#fff" stroke-width=".8"/>
+          </svg>
+          <div class="ball hidden" id="ball"><div class="bob"><div class="flames"><i></i><i></i><i></i></div>
+            <svg viewBox="0 0 40 40"><defs><radialGradient id="bsh" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e9e9e9"/><stop offset="1" stop-color="#9a9a9a"/></radialGradient></defs>
+              <circle cx="20" cy="20" r="19" fill="url(#bsh)" stroke="#333" stroke-width="1"/>
+              <path d="M20 12l6 4.4-2.3 7h-7.4l-2.3-7z" fill="#222"/><path d="M20 12V3.5M26 16.4l7.6-3M23.7 23.4l5 6.6M16.3 23.4l-5 6.6M14 16.4l-7.6-3" stroke="#333" stroke-width="1"/>
+              <path d="M6 9l3 6-3 4-4-2M34 9l-3 6 3 4 4-2M12 36l2-5h12l2 5" fill="#222" opacity=".85"/>
+              <circle class="heat" cx="20" cy="20" r="19" fill="#ff3d1f" opacity="0"/>
+            </svg></div></div>
+        </div>
+        <div class="card turn" id="turn">
+          <div class="whoh" id="whoh"></div>
+          <div class="ans hidden" id="ansbox"><input type="text" id="ans" maxlength="60" autocomplete="off" placeholder="Escribí tu respuesta y apretá Enter"><button class="btn gold" id="send">Pasar</button></div>
+          <div class="hand" id="hand"></div>
+        </div>
+      </div>
+      <div class="card side">
+        <h3>Respuestas</h3>
+        <div class="stat" id="stat"></div>
+        <ul class="feed" id="feed"></ul>
+      </div>
+    </section>
+  </div>
+
+  <div id="t-posiciones" class="card hidden"><h3 style="margin:0 0 8px;color:var(--blue)">Tabla de posiciones</h3><p class="mut" style="margin:0 0 8px;font-size:13px">Ordenada por partidas ganadas.</p><div id="tpos"></div></div>
+  <div id="t-goleadores" class="card hidden"><h3 style="margin:0 0 8px;color:var(--blue)">Tabla de goleadores</h3><p class="mut" style="margin:0 0 8px;font-size:13px">Cada respuesta correcta es un gol, en todas las consignas.</p><div id="tgol"></div></div>
+  <div id="t-historial" class="card hidden"><h3 style="margin:0 0 8px;color:var(--blue)">Últimas partidas</h3><ul class="hist" id="thist"></ul></div>
+  <div id="t-perfil" class="card hidden">
+    <h3 style="margin:0;color:var(--blue)">Mi perfil en esta liga</h3>
+    <div class="prof"><div><div class="lbl">Nombre</div><input type="text" id="pname" maxlength="16"><div class="lbl">Selección</div><div class="flags" id="pflags"></div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="psave">Guardar cambios</button><button class="btn ghost" id="pquit">Quitar esta liga de mis ligas</button></div><div class="err" id="err3"></div></div>
+      <div class="pv" id="ppv"></div></div>
   </div>
 </section>
 
-<!-- CANCHA -->
-<style>
-#game{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:14px}
-@media(max-width:860px){#game{grid-template-columns:1fr}}
-.consigna{background:var(--blue);color:#fff;border:2px solid var(--gold);border-radius:14px;padding:10px 16px;text-align:center;margin-bottom:10px}
-.consigna .tema{color:var(--gold2);font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-.consigna .txt{font-family:"Playfair Display",Georgia,serif;font-size:clamp(20px,3vw,28px);font-weight:900;line-height:1.15}
-.consigna .ronda{font-size:12px;opacity:.8}
-.pitch{position:relative;width:100%;aspect-ratio:16/11;border-radius:50%/42%;background:repeating-linear-gradient(90deg,#3f8a4e 0 8%,#47965a 8% 16%);border:6px solid #f4ecd8;box-shadow:0 10px 30px #1f3a6e40, inset 0 0 0 3px #ffffff55;overflow:visible}
-.pitch:before{content:"";position:absolute;left:50%;top:8%;bottom:8%;border-left:3px solid #ffffff88}
-.pitch:after{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border:3px solid #ffffff88;border-radius:50%;transform:translate(-50%,-50%)}
-.pl{position:absolute;transform:translate(-50%,-62%);display:flex;flex-direction:column;align-items:center;width:110px;transition:opacity .3s;z-index:2}
-.pl .ch{width:72px;height:96px;filter:drop-shadow(0 4px 3px #0005)}
-.pl .tag{background:#f8f1e3ee;border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px;white-space:nowrap;max-width:110px;overflow:hidden}
-.pl .tag img{width:16px;height:11px;border-radius:2px}
-.pl .hearts{font-size:12px;letter-spacing:1px;line-height:1.2}
-.pl.me .tag{background:var(--gold2);border-color:var(--blue)}
-.pl.dead{opacity:.35;filter:grayscale(1)}
-.pl.off .tag:after{content:"📵";margin-left:3px}
-.pl.hold .ch{animation:wob .35s ease-in-out infinite alternate}
-@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-.ball{position:absolute;width:44px;height:44px;transform:translate(-50%,-50%);transition:left .38s cubic-bezier(.3,.7,.4,1),top .38s cubic-bezier(.3,.7,.4,1);z-index:3;pointer-events:none}
-.ball .b{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf,#ffb347 40%,#e8501f 75%,#8b1e0f);box-shadow:0 0 18px 6px #ff7a2a99,0 0 4px #fff inset;animation:pulse .5s ease-in-out infinite alternate;display:grid;place-items:center;font-size:22px}
-.ball.hurry .b{animation-duration:.16s;box-shadow:0 0 30px 12px #ff3b1fcc}
-@keyframes pulse{from{transform:scale(.92)}to{transform:scale(1.08)}}
-.boom{position:absolute;font-size:110px;transform:translate(-50%,-50%) scale(.2);z-index:5;pointer-events:none;animation:boom 1.4s ease-out forwards}
-@keyframes boom{30%{transform:translate(-50%,-50%) scale(1.3)}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
-.shake{animation:shake .5s}
-@keyframes shake{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(5px,-2px)}}
-.turn{margin-top:12px}
-.turn .who{font-weight:800;color:var(--blue);margin-bottom:6px;text-align:center}
-.turn .ans{display:flex;gap:8px}
-.turn input{font-size:18px}
-.turn.mine{background:#fff3d6;border-top-color:var(--fire)}
-.side h3{margin:0 0 8px;color:var(--blue);font-size:18px}
-.feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:420px;overflow:auto}
-.feed li{background:#fffaf0;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px}
-.feed li b{color:var(--blue)}
-.feed li.ok{border-left:4px solid var(--ok)}
-.feed li.no{border-left:4px solid var(--bad);color:var(--mut)}
-.feed li.sys{border-left:4px solid var(--gold);font-weight:600}
-.stat{color:var(--mut);font-size:13px;margin-bottom:8px}
-.overlay{position:fixed;inset:0;background:#1d2a4499;display:grid;place-items:center;z-index:10;padding:16px}
-.overlay .card{text-align:center;max-width:420px;width:100%}
-.overlay h2{margin:4px 0;color:var(--blue);font-size:30px}
-</style>
-<section id="game" class="hidden">
-  <div>
-    <div class="consigna"><div class="tema" id="tema"></div><div class="txt" id="ctxt"></div><div class="ronda" id="ronda"></div></div>
-    <div class="pitch" id="pitch"><div class="ball" id="ball"><div class="b">⚽</div></div></div>
-    <div class="card turn" id="turn">
-      <div class="who" id="who"></div>
-      <div class="ans" id="ansbox"><input type="text" id="ans" maxlength="60" autocomplete="off" placeholder="Escribí tu respuesta y apretá Enter"><button class="btn gold" id="send">Pasar</button></div>
-    </div>
-  </div>
-  <div class="card side">
-    <h3>Respuestas</h3>
-    <div class="stat" id="stat"></div>
-    <ul class="feed" id="feed"></ul>
-  </div>
-</section>
-
-<div class="overlay hidden" id="over"><div class="card">
+<div class="modal hidden" id="mpick"><div class="card"><h3 style="margin:0;color:var(--blue)">¿A quién le pasás la pelota?</h3><div class="pick" id="pick"></div><button class="btn ghost" style="margin-top:12px" id="pcancel">Cancelar</button></div></div>
+<div class="modal hidden" id="mover"><div class="card">
   <div class="lbl" style="margin-top:0">Fin de la partida</div>
-  <div id="wch" style="width:140px;height:186px;margin:0 auto"></div>
-  <h2 id="wtxt"></h2>
-  <p id="wsub" style="color:var(--mut)"></p>
-  <button class="btn gold" id="again">Jugar otra vez</button>
-  <a class="btn ghost" href="/" style="text-decoration:none;display:inline-block;margin-left:6px">Salir</a>
+  <div id="wch" style="width:90px;height:180px;margin:0 auto"></div>
+  <h2 id="wtxt" style="margin:4px 0;color:var(--blue)"></h2>
+  <p id="wsub" class="mut"></p>
+  <button class="btn gold" id="wok">Ver tabla de posiciones</button> <button class="btn ghost" id="wclose">Cerrar</button>
 </div></div>
 </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-// ---------- Selecciones: bandera + colores de camiseta (genéricos, sin escudos) ----------
-// [código, nombre, camiseta1, camiseta2, patrón, short, medias]
 const TEAMS=[
 ["ar","Argentina","#75aadb","#ffffff","vstripes","#1b1b1b","#ffffff"],["br","Brasil","#ffdf00","#009c3b","trim","#1f4fa0","#ffffff"],
 ["uy","Uruguay","#5cbfeb","#ffffff","plain","#111111","#111111"],["cl","Chile","#d52b1e","#ffffff","plain","#0039a6","#ffffff"],
@@ -213,173 +319,307 @@ const TEAMS=[
 ["ir","Irán","#ffffff","#da0000","trim","#ffffff","#ffffff"],["qa","Catar","#8a1538","#ffffff","plain","#ffffff","#8a1538"],
 ["ua","Ucrania","#ffd700","#0057b7","trim","#ffd700","#ffd700"]];
 const TEAM=Object.fromEntries(TEAMS.map(t=>[t[0],t]));
-const SKIN=["#f2d0b1","#e0b089","#c68b5e","#8d5a3b","#f5dcc3"],HAIR=["#2b1d12","#5a3a1e","#111","#b0763a","#3b2a1a","#d9b36c"];
-let uid=0;
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-// muñequito con la camiseta de la selección
-function charSVG(code,seed){
-  const t=TEAM[code]||TEAM.ar,[_,__,c1,c2,pat,sh,so]=t,h=hash(seed||code),sk=SKIN[h%SKIN.length],hr=HAIR[(h>>3)%HAIR.length],id="k"+(uid++);
-  let p="";
-  if(pat==="vstripes")for(let x=34;x<86;x+=11)p+=`<rect x="${x}" y="50" width="5.5" height="46" fill="${c2}"/>`;
-  if(pat==="hoops")for(let y=54;y<96;y+=10)p+=`<rect x="30" y="${y}" width="60" height="5" fill="${c2}"/>`;
-  if(pat==="sash")p=`<path d="M38 50l10 0l40 46l-12 0z" fill="${c2}"/>`;
-  if(pat==="checks")for(let y=50;y<96;y+=7)for(let x=30;x<90;x+=7)if(((x-30)/7+(y-50)/7)%2<1)p+=`<rect x="${x}" y="${y}" width="7" height="7" fill="${c2}"/>`;
-  const trim=pat==="plain"?c1:c2;
-  return `<svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg">
-  <defs><clipPath id="${id}"><path d="M40 50 L80 50 L84 96 L36 96Z"/></clipPath></defs>
-  <ellipse cx="60" cy="154" rx="28" ry="4" fill="#0003"/>
-  <rect x="44" y="118" width="11" height="30" rx="4" fill="${sk}"/><rect x="65" y="118" width="11" height="30" rx="4" fill="${sk}"/>
-  <rect x="43.5" y="128" width="12" height="20" rx="3" fill="${so}" stroke="#0002"/><rect x="64.5" y="128" width="12" height="20" rx="3" fill="${so}" stroke="#0002"/>
-  <path d="M41 146h16v6h-19c0-3 1-6 3-6z" fill="#222"/><path d="M63 146h16c2 0 3 3 3 6h-19z" fill="#222"/>
-  <path d="M38 94h44l3 26h-21l-4-8-4 8h-21z" fill="${sh}" stroke="#0003"/>
-  <path d="M40 50 L22 60 L28 76 L36 70 L36 96 L84 96 L84 70 L92 76 L98 60 L80 50 Z" fill="${c1}" stroke="#0003" stroke-width="1.2"/>
-  <g clip-path="url(#${id})">${p}</g>
-  <path d="M22 60 L28 76 L32 73 L26 58Z M98 60 L92 76 L88 73 L94 58Z" fill="${trim}"/>
-  <rect x="20" y="72" width="9" height="20" rx="4" fill="${sk}" transform="rotate(-10 24 72)"/><rect x="91" y="72" width="9" height="20" rx="4" fill="${sk}" transform="rotate(10 96 72)"/>
-  <path d="M50 50 L60 58 L70 50" fill="none" stroke="${trim}" stroke-width="3"/>
-  <rect x="54" y="38" width="12" height="12" fill="${sk}"/>
-  <circle cx="60" cy="28" r="17" fill="${sk}"/>
-  <path d="M43 26c0-12 8-18 17-18s17 6 17 18c-4-6-9-8-17-8s-13 2-17 8z" fill="${hr}"/>
-  <circle cx="54" cy="29" r="2" fill="#222"/><circle cx="66" cy="29" r="2" fill="#222"/>
-  <path d="M54 36q6 4 12 0" stroke="#7a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-  <circle cx="49" cy="33" r="2.5" fill="#e88" opacity=".35"/><circle cx="71" cy="33" r="2.5" fill="#e88" opacity=".35"/>
-  </svg>`;
-}
 const FLAGS={"it":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRjRGNUYwIiBkPSJNMzQyIDBIMHYzNDEuM2g1MTJWMHoiLz48cGF0aCBmaWxsPSIjMDA4QzQ1IiBkPSJNMCAwaDE3MXYzNDJIMHoiLz48cGF0aCBmaWxsPSIjQ0QyMTJBIiBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9zdmc+","gr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjMGQ1ZWFmIj48cGF0aCBkPSJNMCAwaDUxM3YzOEgwek0wIDc2aDUxM3YzOEgwek0wIDE1Mmg1MTN2MzhIMHpNMCAyMjhoNTEzdjM4SDB6TTAgMzA0aDUxM3YzOEgweiIvPjxwYXRoIGQ9Ik0wIDBoMTkwdjE5MEgweiIvPjwvZz48ZyBmaWxsPSIjRkZGIj48cGF0aCBkPSJNMCA3NmgxOTB2MzhIMHoiLz48cGF0aCBkPSJNNzYgMGgzOHYxOTBINzZ6Ii8+PC9nPjwvc3ZnPg==","pt":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSJyZWQiIGQ9Ik0wIDBoNTEzdjM0MkgweiIvPjxwYXRoIGZpbGw9IiMwNjAiIGQ9Ik0xOTcgMHYzNDJIMFYweiIvPjxjaXJjbGUgZmlsbD0iI0ZGMCIgY3g9IjE5Ny4xIiBjeT0iMTcxIiByPSI2NCIvPjxwYXRoIGZpbGw9InJlZCIgZD0iTTE2MS4xIDEzOXY0MGMwIDE5LjkgMTYuMSAzNiAzNiAzNnMzNi0xNi4xIDM2LTM2di00MGgtNzJ6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTE5Ny4xIDE5MWMtNi42IDAtMTItNS40LTEyLTEydi0xNmgyNHYxNmMwIDYuNi01LjMgMTItMTIgMTJ6Ii8+PC9zdmc+","at":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAxMTRoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiNEODAwMjciIGQ9Ik0wIDBoNTEzdjExNEgwek0wIDIyOGg1MTN2MTE0SDB6Ii8+PC9zdmc+","es":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMi41IDE1Ij48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDIyLjV2MTVIMFYweiIvPjxwYXRoIGZpbGw9IiNEMDM0MzMiIGQ9Ik0wIDBoMjIuNXY0SDBWMHptMCAxMWgyMi41djRIMHYtNHoiLz48cGF0aCBmaWxsPSIjRkJDQTQ2IiBkPSJNMCA0aDIyLjV2N0gwVjR6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTcuOCA3aDF2LjVoLTFWN3oiLz48cGF0aCBmaWxsPSIjQTQxNTE3IiBkPSJNNy4yIDguNWMwIC4zLjMuNS42LjVzLjYtLjIuNi0uNUw4LjUgN0g3LjFsLjEgMS41ek02LjYgN2MwLS4zLjItLjUuNC0uNWgxLjVjLjMgMCAuNS4yLjUuNFY3bC0uMSAxLjVjLS4xLjYtLjUgMS0xLjEgMS0uNiAwLTEtLjQtMS4xLTFMNi42IDd6Ii8+PHBhdGggZmlsbD0iI0E0MTUxNyIgZD0iTTYuOCA3LjVoMlY4aC0uNWwtLjUgMS0uNS0xaC0uNXYtLjV6TTUuMyA2aDF2My41aC0xVjZ6bTQgMGgxdjMuNWgtMVY2em0tMi41LS41YzAtLjMuMi0uNS41LS41aDFjLjMgMCAuNS4yLjUuNXYuMmMwIC4yLS4xLjMtLjMuM0g3Yy0uMSAwLS4yLS4xLS4yLS4ydi0uM3oiLz48L3N2Zz4=","gh":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjNDk2RTJEIiBkPSJNMCAyMjhoNTEzdjExNEgweiIvPjxwYXRoIGQ9Im0yNTUuOSAxMTMuOCAxNC4xIDQzLjQgNDAuNCAzLjItMzcgMjYuOSAxOS41IDQwLjMtMzctMjYuOS0zNyAyNi45IDE0LjEtNDMuNS0zNi45LTI2LjloNDUuN3oiLz48L3N2Zz4=","kr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMTQuMjUiPjxwYXRoIGQ9Ik04NC42IDEwNy44IDEzMiAzNi42bS0yOS43IDgzIDQ3LjQtNzEuMW0tMjkuNiA4MyA0Ny40LTcxLjFNMzQ1LjQgMjgxLjdsNDcuNC03MS4xbS0yOS42IDgyLjkgNDcuNC03MS4xbS0yOS42IDgzIDQ3LjQtNzEuMU0xMzIgMzA1LjRsLTQ3LjQtNzEuMW02NS4yIDU5LjItNDcuNC03MS4xbTY1LjIgNTkuMy00Ny40LTcxLjFNMzkyLjggMTMxLjVsLTQ3LjQtNzEuMW02NS4yIDU5LjItNDcuNC03MS4xbTY1LjIgNTkuM0wzODEgMzYuNiIvPjwvZz48ZyBzdHJva2U9IiNGRkYiIHN0cm9rZS13aWR0aD0iMTIuNSI+PHBhdGggZD0ibTM1Ny4zIDIzOC4yIDU5LjMgMzkuNU0xMTcuMiAyNjMuOSAxMzUgMjUybTIyMi4zLTE0OC4yTDM3OCA5MG0xNy44LTExLjkgMTcuOC0xMS45Ii8+PC9nPjxjaXJjbGUgZmlsbD0iI0NBMTYzQSIgY3g9IjI1Ni41IiBjeT0iMTcxIiByPSI4NS41Ii8+PHBhdGggZmlsbD0iIzBFNDg5NiIgZD0iTTE4NS4zIDEyMy42Yy0xMy4xIDE5LjYtNy44IDQ2LjIgMTEuOSA1OS4zczQ2LjIgNy44IDU5LjMtMTEuOSAzOS42LTI0LjkgNTkuMy0xMS45YzE5LjYgMTMuMSAyNC45IDM5LjYgMTEuOSA1OS4zLTI2LjIgMzkuMy03OS4zIDQ5LjktMTE4LjYgMjMuN3MtNDkuOS03OS4zLTIzLjgtMTE4LjV6Ii8+PC9zdmc+","fr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjMDAzMThBIiBkPSJNMCAwaDE3MXYzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9zdmc+","de":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCAyMjhoNTEzdjExNEgweiIvPjwvc3ZnPg==","tr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRTMwQTE3IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMjU5LjcgMTE4LjZjLTEzLjEtOS41LTI5LTE0LjYtNDUuMy0xNC41LTQwLjggMC03My44IDMwLjgtNzMuOCA2OC45czMzLjEgNjguOSA3My44IDY4LjljMTcuMSAwIDMyLjktNS40IDQ1LjMtMTQuNS0zMCAzOC42LTg1LjcgNDUuNi0xMjQuMyAxNS41cy00NS42LTg1LjctMTUuNS0xMjQuMyA4NS43LTQ1LjYgMTI0LjMtMTUuNWM1LjggNC41IDExIDkuOCAxNS41IDE1LjV6bTM5LjkgNjUuOC0xOC4xIDIxLjkgMS4yLTI4LjQtMjYuNC0xMC40IDI3LjMtNy42IDEuOC0yOC4zIDE1LjYgMjMuNyAyNy41LTcuMS0xNy41IDIyIDE1LjMgMjMuOS0yNi43LTkuN3oiLz48L3N2Zz4=","ir":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxMnYzNDJIMHoiLz48cGF0aCBmaWxsPSIjNkRBNTQ0IiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48ZyBmaWxsPSIjRDgwMDI3Ij48cGF0aCBkPSJNMCAyMjcuOWg1MTN2MTE0SDB6TTI3OC44IDEzNC44Yy4xIDIgOC43IDI2LjIgNC40IDM5LjQtNi42IDIwLjMtMTUuOCAyMS44LTE5LjggMjQuNVYxMzRsLTYuOS00LjItNi45IDQuMnY2NC43Yy00LTIuNy0xMi40LTIuNC0xOS44LTI0LjUtNC4zLTEyLjcgNS43LTM3LjMgNS44LTM5LjIgMCAwLTkuNSA4LjEtMTUuOCAyNC01LjkgMTQuOCAxLjkgNDkuNiAyOS41IDU0LjggMi4zLjQgNC43IDUuNiA3LjIgNS42IDIuMSAwIDQuMS01LjIgNi01LjUgMjguNC00LjYgMzUtNDEuNyAyOS45LTU1LjYtNS40LTE0LjYtMTMuNi0yMy41LTEzLjYtMjMuNXoiLz48L2c+PGcgZmlsbD0iI0ZGRiIgb3BhY2l0eT0iLjUiPjxwYXRoIGQ9Ik00NC42IDk4LjloMjIuM3YyNC40SDQ0LjZ6TTAgOTguOWgyMi4zdjI0LjRIMHpNODkuMiA5OC45aDIyLjN2MjQuNEg4OS4yek0xMzMuOCA5OC45aDIyLjN2MjQuNGgtMjIuM3pNMTc4LjQgOTguOWgyMi4zdjI0LjRoLTIyLjN6TTIyMyA5OC45aDIyLjN2MjQuNEgyMjN6TTI2Ny43IDk4LjlIMjkwdjI0LjRoLTIyLjN6TTMxMi4zIDk4LjloMjIuM3YyNC40aC0yMi4zek0zNTYuOSA5OC45aDIyLjN2MjQuNGgtMjIuM3pNNDAxLjUgOTguOWgyMi4zdjI0LjRoLTIyLjN6TTQ0Ni4xIDk4LjloMjIuM3YyNC40aC0yMi4zek00OTAuNyA5OC45SDUxM3YyNC40aC0yMi4zek00NC42IDIxNi45aDIyLjN2MjUuNUg0NC42ek0wIDIxNi45aDIyLjN2MjUuNUgwek04OS4yIDIxNi45aDIyLjN2MjUuNUg4OS4yek0xMzMuOCAyMTYuOWgyMi4zdjI1LjVoLTIyLjN6TTE3OC40IDIxNi45aDIyLjN2MjUuNWgtMjIuM3pNMjIzIDIxNi45aDIyLjN2MjUuNUgyMjN6TTI2Ny43IDIxNi45SDI5MHYyNS41aC0yMi4zek0zMTIuMyAyMTYuOWgyMi4zdjI1LjVoLTIyLjN6TTM1Ni45IDIxNi45aDIyLjN2MjUuNWgtMjIuM3pNNDAxLjUgMjE2LjloMjIuM3YyNS41aC0yMi4zek00NDYuMSAyMTYuOWgyMi4zdjI1LjVoLTIyLjN6TTQ5MC43IDIxNi45SDUxM3YyNS41aC0yMi4zeiIvPjwvZz48L3N2Zz4=","rs":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjYzYzNjNjIiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjMGM0MDc2IiBkPSJNMCAxMTRoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiNGRkYiIGQ9Ik0wIDIyOGg1MTN2MTE0SDB6Ii8+PHBhdGggZmlsbD0iI2M2MzYzYyIgZD0iTTEyMCA5Ni44djg1LjFjMCA0OC40IDYzLjMgNjMuMyA2My4zIDYzLjNzNjMuMy0xNC44IDYzLjMtNjMuM1Y5Ni44SDEyMHoiLz48ZyBmaWxsPSIjZWRiOTJlIj48cGF0aCBkPSJNMTQ2LjEgMTExLjZoNzQuMlY4MmwtMTQuOCA3LjQtMjIuMy0yMi4zTDE2MSA4OS40IDE0Ni4xIDgyek0yMzEuNyAxOTMuOGwtNDguMy00OC4yLTQ4LjIgNDguMiAxNS43IDE1LjcgMzIuNS0zMi41IDMyLjUgMzIuNXoiLz48L2c+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTIzMS43IDE0OC43aC0yMi41YzEuMy0yLjIgMi00LjcgMi03LjQgMC04LjItNi42LTE0LjgtMTQuOC0xNC44LTUuNyAwLTEwLjYgMy4yLTEzLjEgNy44LTIuNS00LjctNy40LTcuOC0xMy4xLTcuOC04LjIgMC0xNC44IDYuNi0xNC44IDE0LjggMCAyLjcuNyA1LjIgMiA3LjRoLTIyLjFjMCA4LjIgNy4xIDE0LjggMTUuMyAxNC44aC0uNmMwIDguMiA2LjYgMTQuOCAxNC44IDE0LjggMCA3LjMgNS4yIDEzLjMgMTIuMSAxNC42bC0xMS43IDI2LjRjNS42IDIuMyAxMS43IDMuNSAxOC4xIDMuNXMxMi41LTEuMyAxOC4xLTMuNUwxODkuOSAxOTNjNi45LTEuMyAxMi4xLTcuMyAxMi4xLTE0LjYgOC4yIDAgMTQuOC02LjYgMTQuOC0xNC44aC0uNWM4LjIgMCAxNS40LTYuNyAxNS40LTE0Ljl6Ii8+PC9zdmc+","ch":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NjggNTEyIj48cGF0aCBmaWxsPSJyZWQiIGQ9Ik0wIDBoNzY4djUxMkgwVjB6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTMzNiA5Nmg5NnYxMTJoMTEydjk2SDQzMnYxMTJoLTk2VjMwNEgyMjR2LTk2aDExMlY5NnoiLz48L3N2Zz4=","mx":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjZGMyMzM5IiBkPSJNMzQyIDBIMHYzNDEuM2g1MTNWMHoiLz48cGF0aCBmaWxsPSIjMTE4NjVkIiBkPSJNMCAwaDE3MXYzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMTcxIDBoMTcxdjM0MkgxNzF6Ii8+PHBhdGggZmlsbD0iIzhDOTE1NyIgZD0iTTE5NS44IDE3MS4yYzAgMjEuNiAxMS41IDQxLjcgMzAuMyA1Mi41IDUuOCAzLjQgMTMuMiAxLjQgMTYuNi00LjQgMy40LTUuOCAxLjQtMTMuMi00LjQtMTYuNi0xMS4zLTYuNS0xOC4yLTE4LjUtMTguMi0zMS41IDAtNi43LTUuNC0xMi4xLTEyLjEtMTIuMS02LjcgMC0xMi4yIDUuNC0xMi4yIDEyLjF6bTkzLjQgNTEuMWMxNy41LTExLjEgMjgtMzAuNCAyOC01MS4xIDAtNi43LTUuNC0xMi4xLTEyLjEtMTIuMXMtMTIuMSA1LjQtMTIuMSAxMi4xYzAgMTIuNC02LjMgMjQtMTYuOCAzMC43LTUuNyAzLjUtNy41IDEwLjktNC4xIDE2LjdzMTAuOSA3LjUgMTYuNyA0LjFjMC0uMi4yLS4zLjQtLjR6Ii8+PGVsbGlwc2UgZmlsbD0iI0M1OTI2MiIgY3g9IjI1Ni41IiBjeT0iMTU5LjEiIHJ4PSIyNC4zIiByeT0iMzYuNCIvPjwvc3ZnPg==","dz":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjNDE2NjJFIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMjU2LjUgMEg1MTN2MzQySDI1Ni41eiIvPjxnIGZpbGw9IiNEODAwMjciPjxwYXRoIGQ9Im0zNDEuNSAxMDUuMy0yOS40IDQwLjQtNDcuNS0xNS40IDI5LjQgNDAuNC0yOS40IDQwLjQgNDcuNS0xNS40IDI5LjQgNDAuNHYtNTBsNDcuNS0xNS41LTQ3LjUtMTUuNHoiLz48cGF0aCBkPSJNMzA5LjkgMjc2LjdjLTU4LjUgMC0xMDYtNDcuNS0xMDYtMTA2czQ3LjUtMTA2IDEwNi0xMDZjMTguMyAwIDM1LjQgNC42IDUwLjQgMTIuNy0yMy41LTIzLTU1LjctMzcuMi05MS4yLTM3LjItNzIgMC0xMzAuNCA1OC40LTEzMC40IDEzMC40UzE5Ny4xIDMwMSAyNjkuMSAzMDFjMzUuNSAwIDY3LjctMTQuMiA5MS4yLTM3LjItMTQuOSA4LjItMzIuMSAxMi45LTUwLjQgMTIuOXoiLz48L2c+PC9zdmc+","cl":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMTk2IDBoMzE3djE3MUgxOTZ6Ii8+PHBhdGggZmlsbD0iIzAwMzdBMSIgZD0iTTAgMGgxOTZ2MTcxSDB6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTk4IDI0LjUgMTEzLjEgNzFIMTYybC0zOS42IDI4LjcgMTUuMiA0Ni41TDk4IDExNy41bC0zOS42IDI4LjcgMTUuMi00Ni41TDM0IDcxaDQ4Ljl6Ii8+PC9zdmc+","nl":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAxMTRoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiNjZDFmMmEiIGQ9Ik0wIDBoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiMxZDQxODUiIGQ9Ik0wIDIyOGg1MTN2MTE0SDB6Ii8+PC9zdmc+","cr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAxMTRoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiMwMDUyQjQiIGQ9Ik0wIDI4NWg1MTN2NTdIMHpNMCAwaDUxM3Y1N0gweiIvPjwvc3ZnPg==","ng":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjMDA4NzUxIj48cGF0aCBkPSJNMCAwaDE3MXYzNDJIMHpNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9nPjwvc3ZnPg==","br":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjMDA5YjNhIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjZmVkZjAwIiBkPSJtMjU2LjUgMTkuMyAyMDQuOSAxNTEuNEwyNTYuNSAzMjIgNTAuNiAxNzAuN3oiLz48Y2lyY2xlIGZpbGw9IiNGRkYiIGN4PSIyNTYuNSIgY3k9IjE3MSIgcj0iODAuNCIvPjxwYXRoIGZpbGw9IiMwMDI3NzYiIGQ9Ik0yMTUuOSAxNjUuN2MtMTMuOSAwLTI3LjQgMi4xLTQwLjEgNiAuNiA0My45IDM2LjMgNzkuMyA4MC4zIDc5LjMgMjcuMiAwIDUxLjMtMTMuNiA2NS44LTM0LjMtMjQuOS0zMS02My4yLTUxLTEwNi01MXpNMzM0LjkgMTg2Yy45LTUgMS41LTEwLjEgMS41LTE1LjQgMC00NC40LTM2LTgwLjQtODAuNC04MC40LTMzLjEgMC02MS41IDIwLjEtNzMuOSA0OC42IDEwLjktMi4yIDIyLjEtMy40IDMzLjYtMy40IDQ2LjguMSA4OSAxOS41IDExOS4yIDUwLjZ6Ii8+PC9zdmc+","ie":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjNkRBNTQ0IiBkPSJNMCAwaDE3MXYzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkY5ODExIiBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9zdmc+","ar":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxMnYzNDJIMHoiLz48cGF0aCBmaWxsPSIjMzM4QUYzIiBkPSJNMCAwaDUxMnYxMTRIMHpNMCAyMjhoNTEydjExNEgweiIvPjxjaXJjbGUgZmlsbD0iI0ZGREE0NCIgc3Ryb2tlPSIjZDZhYjAwIiBzdHJva2Utd2lkdGg9IjUiIGN4PSIyNTYuNSIgY3k9IjE3MSIgcj0iNDAiLz48L3N2Zz4=","bo":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjZDUyYjFlIiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjZjllMzAwIiBkPSJNMCAxMTRoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiMwMDc5MzQiIGQ9Ik0wIDIyOGg1MTN2MTE0SDB6Ii8+PC9zdmc+","au":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjMDAwMDhiIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjRkZGIj48cGF0aCBkPSJtMTg4IDIxMi42IDExIDIyLjkgMjQuNy01LjctMTEgMjIuOCAxOS45IDE1LjgtMjQuOCA1LjYuMSAyNS40LTE5LjktMTUuOS0xOS44IDE1LjkuMS0yNS40LTI0LjgtNS42IDE5LjktMTUuOC0xMS4xLTIyLjggMjQuOCA1Ljd6TTM4NS45IDI0MS4xbDUuMiAxMC45IDExLjgtMi43LTUuMyAxMC45IDkuNSA3LjUtMTEuOCAyLjZ2MTIuMmwtOS40LTcuNi05LjUgNy42LjEtMTIuMi0xMS44LTIuNiA5LjUtNy41LTUuMy0xMC45IDExLjggMi43ek0zMzcuMyAxMjUuMWw1LjIgMTAuOSAxMS44LTIuNy01LjMgMTAuOSA5LjUgNy41LTExLjggMi43djEyLjFsLTkuNC03LjYtOS41IDcuNi4xLTEyLjEtMTEuOS0yLjcgOS41LTcuNS01LjMtMTAuOUwzMzIgMTM2ek0zODUuOSA1OC45bDUuMiAxMC45IDExLjgtMi43LTUuMyAxMC45IDkuNSA3LjUtMTEuOCAyLjd2MTIuMWwtOS40LTcuNi05LjUgNy42LjEtMTIuMS0xMS44LTIuNyA5LjUtNy41LTUuMy0xMC45IDExLjggMi43ek00MjguNCAxMDguNmw1LjIgMTAuOSAxMS44LTIuNy01LjMgMTAuOSA5LjUgNy41LTExLjggMi42VjE1MGwtOS40LTcuNi05LjUgNy42di0xMi4ybC0xMS44LTIuNiA5LjUtNy41LTUuMy0xMC45IDExLjggMi43ek0zOTggMTY2LjVsNC4xIDEyLjdoMTMuM2wtMTAuOCA3LjggNC4yIDEyLjctMTAuOC03LjktMTAuOCA3LjkgNC4xLTEyLjctMTAuNy03LjhoMTMuM3oiLz48L2c+PHBhdGggZmlsbD0iIzAwMDA4YiIgZD0iTTAgMGgyNTYuNXYxNzFIMHoiLz48ZyBmaWxsPSIjRkZGIj48cGF0aCBkPSJNMjU2LjUgMHYzMC42bC00NS4zIDI1LjJoNDUuM3Y1OS40aC01OS4ybDU5LjIgMzIuOVYxNzFoLTI2LjdsLTczLjctNDAuOVYxNzFoLTU1Ljd2LTQ4LjdMMTIuOCAxNzFIMHYtMzAuNmw0NS4zLTI1LjJIMFY1NS44aDU5LjJMMCAyMi45VjBoMjYuN2w3My43IDQwLjlWMGg1NS43djQ4LjdMMjQzLjcgMHoiLz48cGF0aCBkPSJNMTU2LjEgMTE1LjIgMjU2LjUgMTcxdi0xNS44bC03Mi00MHpNMTAwLjQgNTUuOCAwIDB2MTUuOGw3MiA0MHoiLz48L2c+PGcgZmlsbD0icmVkIj48cGF0aCBkPSJNMTQ0LjMgMGgtMzIuMXY2OS41SDB2MzJoMTEyLjJWMTcxaDMyLjF2LTY5LjVoMTEyLjJ2LTMySDE0NC4zeiIvPjxwYXRoIGQ9Ik0xNTYuMSAxMTUuMiAyNTYuNSAxNzF2LTE1LjhsLTcyLTQwek03MiAxMTUuMmwtNzIgNDBWMTcxbDEwMC40LTU1Ljh6TTEwMC40IDU1LjggMCAwdjE1LjhsNzIgNDB6TTE4NC41IDU1LjhsNzItNDBWMEwxNTYuMSA1NS44eiIvPjwvZz48L3N2Zz4=","cm":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjY2UxMTI2IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjMDA3YTVlIiBkPSJNMCAwaDE3MXYzNDJIMHoiLz48ZyBmaWxsPSIjZmNkMTE2Ij48cGF0aCBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6TTI1NiAxMDIuMmwxNy4yIDUzSDMyOUwyODMuOSAxODhsMTcuMiA1My00NS4xLTMyLjctNDUuMSAzMi43IDE3LjItNTMtNDUuMS0zMi44aDU1Ljh6Ii8+PC9nPjwvc3ZnPg==","py":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDUyQjFFIiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjMDAzOEE4IiBkPSJNMCAyMjhoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiMwMDlCM0EiIGQ9Im0yNzkuNyAxNDgtOC43IDguN2MzLjcgMy43IDYgOC44IDYgMTQuNSAwIDExLjMtOS4yIDIwLjUtMjAuNSAyMC41cy0yMC41LTkuMi0yMC41LTIwLjVjMC01LjcgMi4zLTEwLjggNi0xNC41bC04LjctOC43Yy01LjkgNS45LTkuNiAxNC4xLTkuNiAyMy4yIDAgMTguMSAxNC43IDMyLjggMzIuOCAzMi44czMyLjgtMTQuNyAzMi44LTMyLjhjMC05LjEtMy43LTE3LjMtOS42LTIzLjJ6Ii8+PHBhdGggZmlsbD0iI0ZFREYwMCIgc3Ryb2tlPSIjMDAwIiBkPSJtMjU2LjUgMTU3LjIgMy4yIDkuOWgxMC41bC04LjUgNi4yIDMuMiA5LjktOC40LTYuMi04LjQgNi4yIDMuMi05LjktOC41LTYuMmgxMC41eiIvPjxjaXJjbGUgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIGN4PSIyNTYuNSIgY3k9IjE3MSIgcj0iNDUiLz48L3N2Zz4=","ec":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjMDA1MkI0IiBkPSJNMCAxNzAuN2g1MTNWMjU2SDB6Ii8+PHBhdGggZmlsbD0iI0Q4MDAyNyIgZD0iTTAgMjU2aDUxM3Y4NS4zSDB6Ii8+PGNpcmNsZSBmaWxsPSIjRkZEQTQ0IiBjeD0iMjU2IiBjeT0iMTcxIiByPSI2MCIvPjxwYXRoIGZpbGw9IiM0QzFGMDAiIGQ9Ik0zNjkuMiA3OS45cy0yNy4yLTEzLjgtMzMuOS0xNmMtNi43LTIuMi00OS4xLTEzLjItNDkuMS03IDAgMTAuMy0xMy41IDEyLTE1LjUgMTJzLTItNS4zLTE0LjgtNS4zLTEzLjcgNC44LTE1LjggNC44Yy0yLjIgMC0xNC41LTEtMTQuNS0xMS41IDAtNS4yLTQyLjkgNC00OS4xIDctNi4xIDMuMS0zMy45IDE2LTMzLjkgMTZzNDUuOCAyLjcgNTMuOSA2LjIgNDMuOCAxNi41IDQzLjggMTYuNWwtMi44IDEzLjNoMzcuOGwtMy44LTEzLjNzMzUuMS0xMi43IDQzLjgtMTYuNSA1My45LTYuMiA1My45LTYuMnoiLz48cGF0aCBmaWxsPSIjNTdCQTE3IiBkPSJNMjE3LjcgMTcxLjdjMCAyMS4xIDE3LjIgMzguMyAzOC4zIDM4LjMgMjEuMSAwIDM4LjMtMTcuMiAzOC4zLTM4LjN2LTExLjVoLTc2LjV2MTEuNXoiLz48cGF0aCBmaWxsPSIjMzM4QUYzIiBkPSJNMjU2IDExMC41Yy0yMS4xIDAtMzguMyAxNy4yLTM4LjMgMzguM3YxMS41aDc2LjV2LTExLjVjLjEtMjEuMS0xNy4xLTM4LjMtMzguMi0zOC4zeiIvPjwvc3ZnPg==","uy":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjMDAzOGE4Ij48cGF0aCBkPSJNMCAzOGg1MTN2MzhIMHpNMCAxMTRoNTEzdjM4SDB6TTAgMTkwaDUxM3YzOEgwek0wIDI2Nmg1MTN2MzhIMHoiLz48L2c+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTAgMGgyNTYuNXYxOTBIMHoiLz48cGF0aCBmaWxsPSIjRkVENDQzIiBkPSJtMTI4LjMgMTM4LjctMTUuMSAyMi42LTMuOC0yNi45TDg2IDE0OC4ybDguMi0yNS45LTI3LjIgMi4yIDE4LjYtMTkuOEw2MC4zIDk1bDI1LjQtOS43TDY3IDY1LjVsMjcuMSAyLjMtOC4yLTI1LjkgMjMuNCAxMy44IDMuOS0yNi45IDE1LjEgMjIuNiAxNS4xLTIyLjYgMy44IDI2LjkgMjMuNC0xMy44LTguMiAyNS45IDI3LjEtMi4yLTE4LjYgMTkuOCAyNS40IDkuNy0yNS40IDkuNyAxOC42IDE5LjgtMjcuMS0yLjIgOC4yIDI1LjktMjMuNC0xMy44LTMuOSAyNi45LTE1LTIyLjd6bTAtLjVjMjMuOS45IDQ0LTE3LjYgNDQuOS00MS41LjktMjMuOS0xNy42LTQ0LTQxLjUtNDQuOWgtMy40Yy0yMy45LjgtNDIuNiAyMC44LTQxLjggNDQuNi42IDIyLjggMTkgNDEuMSA0MS44IDQxLjh6bTAtMTAuNmMtMTguOCAwLTM0LTE1LjItMzQtMzRzMTUuMi0zNCAzNC0zNCAzNCAxNS4yIDM0IDM0LTE1LjMgMzQtMzQgMzR6Ii8+PC9zdmc+","co":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAyNTYuNWg1MTNWMzQySDB6Ii8+PHBhdGggZmlsbD0iIzAwNTJCNCIgZD0iTTAgMTcxaDUxM3Y4NS41SDB6Ii8+PC9zdmc+","cz":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjMTE0NTdlIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjZDcxNDFhIiBkPSJNNTEzIDE3MXYxNzFIMGwyNTYuNS0xNzF6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTUxMyAwdjE3MUgyNTYuNUwwIDB6Ii8+PC9zdmc+","dk":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjYzYwYzMwIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMTkwIDBoLTYwdjE0MEgwdjYwaDEzMHYxNDJoNjBWMjAwaDMyM3YtNjBIMTkweiIvPjwvc3ZnPg==","ma":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjZDEyYTQ2IiBkPSJNMCAuM1YzNDJoNTEzVi4zeiIvPjxwYXRoIGZpbGw9IiMzMTY1MjUiIGQ9Ik0zNTkuOCAxNDguOWgtNzMuM2wtMjIuNy02OS43LTIyLjcgNjkuN2gtNzMuM2w1OS4zIDQzLjEtMjIuNyA2OS43IDU5LjMtNDMuMSA1OS4zIDQzLjEtMjIuNS02OS43IDU5LjMtNDMuMXptLTExNi4xIDM3LjcgNy43LTIzLjZoMjQuOGw3LjcgMjMuNi0yMC4xIDE0LjYtMjAuMS0xNC42em0yNy45LTM3LjdIMjU2bDcuOC0yNCA3LjggMjR6bTI0LjMgMjktNC44LTE0LjloMjUuM2wtMjAuNSAxNC45ek0yMzYuNiAxNjNsLTQuOCAxNC45LTIwLjUtMTQuOWgyNS4zem0tNS4zIDYxLjggNy44LTI0IDEyLjYgOS4yLTIwLjQgMTQuOHptNDQuNS0xNC45IDEyLjYtOS4yIDcuOCAyNC0yMC40LTE0Ljh6Ii8+PC9zdmc+","gb-eng":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAxMzZoNTEzdjcwSDB6Ii8+PHBhdGggZmlsbD0iI0Q4MDAyNyIgZD0iTTIyMS41IDBoNzB2MzQyaC03MHoiLz48L3N2Zz4=","ua":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgODUuMzMzIDUxMiAzNDEuMzMzIj48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCA4NS4zMzdoNTEydjM0MS4zMjZIMHoiLz48cGF0aCBmaWxsPSIjMzM4QUYzIiBkPSJNMCA4NS4zMzdoNTEyVjI1NkgweiIvPjwvc3ZnPg==","pe":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjRDgwMDI3Ij48cGF0aCBkPSJNMCAwaDE3MXYzNDJIMHpNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9nPjxwYXRoIGZpbGw9IiMwMEE4NTQiIGQ9Ik0yMjQuMyAxMTljNC4zIDcuNi0xNy4xIDcxLjktNi41IDg3LjhzMjEuOSAyMi40IDM4LjIgMjIuNGMxNi4zIDAgMzAuNy02LjggMzkuNi0yNC43cy0xNC4yLTc2LjMtNi44LTg1LjRjNy40LTkuMSAyOS4zIDguNSAzNS41IDM1LjIgNi4yIDI2LjctOC40IDYwLjItMjAuNyA3MC0xMi4zIDkuNy0yMC4zIDkuNy00Ny42IDkuN3MtMzIuNC0xLjQtNDUtMTAuN2MtMTIuNS05LjQtMjguOS0zNS44LTIyLjctNjcuMyA2LjItMzEuNyAzMS43LTQ0LjYgMzYtMzd6Ii8+PHBhdGggZmlsbD0iI0Q5MTAyMyIgc3Ryb2tlPSIjRTdDQTAwIiBzdHJva2Utd2lkdGg9IjIiIGQ9Ik0yNzIuNiAyMTguOUgyNDBjLTcuNSAwLTEzLjYtNi4xLTEzLjYtMTMuNnYtNDVjMC03LjUgNi4xLTEzLjYgMTMuNi0xMy42aDMyLjZjNy41IDAgMTMuNiA2LjEgMTMuNiAxMy42djQ1Yy4xIDcuNS02IDEzLjYtMTMuNiAxMy42eiIvPjxlbGxpcHNlIGZpbGw9IiNFN0NBMDAiIGN4PSIyNTYuNCIgY3k9IjIwMC45IiByeD0iMjUiIHJ5PSIxMy4yIi8+PHBhdGggZmlsbD0iI0ZGRiIgZD0iTTI1Ni40IDE0Ny42djM1LjFoMjguOWMwLTM4LjMgMy45LTM1LjEtMjguOS0zNS4xeiIvPjxwYXRoIGZpbGw9IiMwMDdFQTgiIGQ9Ik0yNTYuNCAxNDcuNnYzNS4xaC0yOC45YzAtMzcuOS0zLjctMzUuMSAyOC45LTM1LjF6Ii8+PHBhdGggZmlsbD0iIzk0NzI0NSIgZD0iTTI3MC4xIDE1OC4xaDEuNnYyMS41aC0xLjZ6Ii8+PGNpcmNsZSBmaWxsPSIjRDE4MjE5IiBzdHJva2U9IiNGRkYiIGN4PSIyNDEuOCIgY3k9IjE2NS4yIiByPSI4LjEiLz48ZWxsaXBzZSBmaWxsPSJub25lIiBzdHJva2U9IiMwMEE4NTQiIHN0cm9rZS13aWR0aD0iNiIgY3g9IjI1Ni40IiBjeT0iMTIyLjIiIHJ4PSIyMC41IiByeT0iMTYuNSIvPjxlbGxpcHNlIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0U3Q0EwMCIgc3Ryb2tlLXdpZHRoPSIzIiBjeD0iMjU2LjQiIGN5PSIxMjIuMiIgcng9IjIwLjUiIHJ5PSIxNi41Ii8+PGNpcmNsZSBmaWxsPSIjRTdDQTAwIiBjeD0iMjcwLjkiIGN5PSIxNjMuMSIgcj0iOC45Ii8+PC9zdmc+","be":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjZmRkYTI1IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBkPSJNMCAwaDE3MXYzNDJIMHoiLz48cGF0aCBmaWxsPSIjZWYzMzQwIiBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PC9zdmc+","us":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSIjRDgwMDI3Ij48cGF0aCBkPSJNMCAwaDUxM3YyNi4zSDB6TTAgNTIuNmg1MTN2MjYuM0gwek0wIDEwNS4yaDUxM3YyNi4zSDB6TTAgMTU3LjhoNTEzdjI2LjNIMHpNMCAyMTAuNWg1MTN2MjYuM0gwek0wIDI2My4xaDUxM3YyNi4zSDB6TTAgMzE1LjdoNTEzVjM0MkgweiIvPjwvZz48cGF0aCBmaWxsPSIjMkU1MkIyIiBkPSJNMCAwaDI1Ni41djE4NC4xSDB6Ii8+PGcgZmlsbD0iI0ZGRiI+PHBhdGggZD0ibTQ3LjggMTM4LjktNC0xMi44LTQuNCAxMi44SDI2LjJsMTAuNyA3LjctNCAxMi44IDEwLjktNy45IDEwLjYgNy45LTQuMS0xMi44IDEwLjktNy43ek0xMDQuMSAxMzguOWwtNC4xLTEyLjgtNC4yIDEyLjhIODIuNmwxMC43IDcuNy00IDEyLjggMTAuNy03LjkgMTAuOCA3LjktNC0xMi44IDEwLjctNy43ek0xNjAuNiAxMzguOWwtNC4zLTEyLjgtNCAxMi44aC0xMy41bDExIDcuNy00LjIgMTIuOCAxMC43LTcuOSAxMSA3LjktNC4yLTEyLjggMTAuNy03Ljd6TTIxNi44IDEzOC45bC00LTEyLjgtNC4yIDEyLjhoLTEzLjNsMTAuOCA3LjctNCAxMi44IDEwLjctNy45IDEwLjggNy45LTQuMy0xMi44IDExLTcuN3pNMTAwIDc1LjNsLTQuMiAxMi44SDgyLjZMOTMuMyA5NmwtNCAxMi42IDEwLjctNy44IDEwLjggNy44LTQtMTIuNiAxMC43LTcuOWgtMTMuNHpNNDMuOCA3NS4zbC00LjQgMTIuOEgyNi4yTDM2LjkgOTZsLTQgMTIuNiAxMC45LTcuOCAxMC42IDcuOEw1MC4zIDk2bDEwLjktNy45SDQ3Ljh6TTE1Ni4zIDc1LjNsLTQgMTIuOGgtMTMuNWwxMSA3LjktNC4yIDEyLjYgMTAuNy03LjggMTEgNy44LTQuMi0xMi42IDEwLjctNy45aC0xMy4yek0yMTIuOCA3NS4zbC00LjIgMTIuOGgtMTMuM2wxMC44IDcuOS00IDEyLjYgMTAuNy03LjggMTAuOCA3LjgtNC4zLTEyLjYgMTEtNy45aC0xMy41ek00My44IDI0LjdsLTQuNCAxMi42SDI2LjJsMTAuNyA3LjktNCAxMi43TDQzLjggNTBsMTAuNiA3LjktNC4xLTEyLjcgMTAuOS03LjlINDcuOHpNMTAwIDI0LjdsLTQuMiAxMi42SDgyLjZsMTAuNyA3LjktNCAxMi43TDEwMCA1MGwxMC44IDcuOS00LTEyLjcgMTAuNy03LjloLTEzLjR6TTE1Ni4zIDI0LjdsLTQgMTIuNmgtMTMuNWwxMSA3LjktNC4yIDEyLjcgMTAuNy03LjkgMTEgNy45LTQuMi0xMi43IDEwLjctNy45aC0xMy4yek0yMTIuOCAyNC43bC00LjIgMTIuNmgtMTMuM2wxMC44IDcuOS00IDEyLjcgMTAuNy03LjkgMTAuOCA3LjktNC4zLTEyLjcgMTEtNy45aC0xMy41eiIvPjwvZz48L3N2Zz4=","jp":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxMnYzNDJIMHoiLz48Y2lyY2xlIGZpbGw9IiNEODAwMjciIGN4PSIyNTYuNSIgY3k9IjE3MSIgcj0iOTYiLz48L3N2Zz4=","gb-sct":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjMDA1RUI4IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAzMDIuMVYzNDJoNTkuOWwxOTYuNi0xMzEuMUw0NTMuMSAzNDJINTEzdi0zOS45TDMxNi40IDE3MSA1MTMgMzkuOVYwaC01OS45TDI1Ni41IDEzMS4xIDU5LjkgMEgwdjM5LjlMMTk2LjcgMTcxeiIvPjwvc3ZnPg==","sn":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgODUuMzMzIDUxMiAzNDEuMzMzIj48cGF0aCBmaWxsPSIjRkZEQTQ0IiBkPSJNMCA4NS4zMzFoNTEydjM0MS4zMjZIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMzMwLjIwNyA4NS4zMzFINTEydjM0MS4zMzdIMzMwLjIwN3oiLz48ZyBmaWxsPSIjNDk2RTJEIj48cGF0aCBkPSJNMCA4NS4zMzFoMTgxLjc5M3YzNDEuMzM3SDB6TTI1NS45OTkgMTk2LjYzMmwxNC43MzMgNDUuMzQ3aDQ3LjY4NWwtMzguNTc2IDI4LjAyOSAxNC43MzQgNDUuMzQ4LTM4LjU3Ni0yOC4wMjYtMzguNTc3IDI4LjAyNiAxNC43MzctNDUuMzQ4LTM4LjU3Ni0yOC4wMjloNDcuNjgxeiIvPjwvZz48L3N2Zz4=","no":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjYmEwYzJmIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNNTEzIDIxMUgyMDIuNnYxMzFoLTc5LjlWMjExSDB2LTgwaDEyMi43VjBoNzkuOXYxMzFINTEzdjYxLjR6Ii8+PHBhdGggZmlsbD0iIzAwMjA1YiIgZD0iTTUxMyAxNDkuNnY0Mi44SDE4NFYzNDJoLTQyLjdWMTkyLjRIMHYtNDIuOGgxNDEuM1YwSDE4NHYxNDkuNnoiLz48L3N2Zz4=","se":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjMDA0RjhFIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRjZDNTAwIiBkPSJNMTkyLjQuM2gtNjQuMnYxMzguOEgwdjY0LjFoMTI4LjJWMzQyaDY0LjJWMjAzLjJINTEzdi02NC4xSDE5Mi40eiIvPjwvc3ZnPg==","sa":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBkPSJNMCAwaDUxM3YzNDJIMHoiIGZpbGw9IiNmZmYiLz48ZyBmaWxsPSIjMDA1MTJlIj48cGF0aCBkPSJNMCAwdjM0Mmg1MTNWMHptMjE4IDc2cTEgMi0yIDUtMyAyLTEgNCAzIDQgMCA2LTIgMS01LTEtNi02IDAtMTQgNi00IDggMG0tMTAyIDIgMSA2cTAgNC0yIDQtNSAxLTUtNmwyLTR6bTM5IDEgMSAycS0xIDQtNSA0LTUgMC02LTRjMC00IDctNiAxMC0ybTQ3IDJxMyA0IDIgOWMtMSAyLTIyIDE5LTI0IDE5cS0zIDAtNC00bDYtNiA2LTV2LTNjLTUtMTAgNy0xOCAxNC0xMG0zNS0zcTMgMSAwIDctMiA4LTYgNmMtMy0xLTMgMTQgMCAxOXEyIDQgNy0xYzItMyAyLTUgMi0xNSAwLTEyIDAtMTMgMi0xM3E1LTIgNSAxMyAxIDExIDMgMTMgMyA2IDYgMyAzLTItMS0xMi0zLTEyIDEtMTZoOXEyLTIgOSAxbDYgMiAxLTJxNC00IDYtMWwzIDE3YzMgMTYgMyAxNiA3IDI0bDE1IDMwcTEgNi00IDVsLTgtMTQtNi0xMiAxIDIwYzEgMjEgMSAyMy00IDIzcS00IDItNC0xNWwtMS0yNy0xLTE2LTktMTNjLTgtMTItOC0xMy0xMS0xM3EtNi0xLTIgNmwyIDdxMCA0IDMgMiA2LTIgNiAzLTEgNC04IDVsLTUgMi01IDJxLTYgMC0xMC0zLTItMy01IDEtNSA1LTEyIDItNS0xLTctMTBsLTEtMy0xIDNxLTMgNy05IDgtNyAwLTktMTEtMy0xMCAyLTEwIDQtMSA1IDdsMiA2cTEgMCA0LTcgNi0xNyAxMy0xMmgxYy0xLTEgMi0xMCA0LTExem0tOTcgMTAgMiAxNiAxIDloNHE1IDIgNi0xYzItMSAyLTItMS0xMWwtMy0xMiAzLTEgMTEgNVY4MnE0LTIgNiAxbDMgMjMgMSAyMGgycTUgMCA1IDUgMSA2IDMgMCAzLTkgOC0yIDEgMyAyIDAgMy03IDQtNmM1IDAgNiA3IDEgMTNxLTMgMy03IDNsLTYgMXEtNSA0LTEwIDBsLTItMnY1YzAgMjEtMTYgNDItMzMgNDJxLTIxLTEtMjMtMjEgMC01IDItNiA0LTEgNiA2IDEgMTIgMTIgMTMgMTQgMiAyNC0xNSA2LTExIDEtNS0xMiAxOC0yOCAxMS03LTUtOS0xNy0yLTYgMS03IDUtMyA2IDYgMSAxMiAxMCAxMiA3IDAgMTMtOCA1LTgtMS03LTExLTEtOC0xMiA4LTExIDE3LTVsMyAyLTEtMTItNC0yMnEtMyAxIDAgN2MyIDYgMiA2IDAgMTBsLTUgNXEtMyAzLTcgMWgtNWwtMSAxNmMtMSAxOS0xIDIwLTQgMjEtNCAxLTQtMi00LTE5bDEtMTUtMyAxcS0zIDEtNi0yYy0yLTItMi0yLTMtMTRsLTEtMTJxLTItMS0yIDEwbC0xIDEzcS0zIDYtOCA0Yy0zLTItNC00LTctMTVxLTQtMTUgMi0xNCA0LTEgNSA4bDEgNSAxLTZxMC0xMyA5LTEybDYgMmMyIDMgMiA0IDIgMTRsMSAxMSAyLTEgMS04LTItMTZxLTMtMTIgMi0xMSAzLTEgNSA3bTE2My0zcTQgMTAgMSAxMy00IDMtNy03LTMtMTEgMi0xMHptMTItMyAzIDdxMiA2IDEgOHYxNmwyIDI3YzIgMjIgMiAyMSA2IDIxaDNsLTEtNS0yLTIzLTMtMzNjLTItMTYtMS0xOSAzLTE5IDMgMCA4IDE0IDYgMTZ2MjRjNSA0NyA1IDQ4IDAgNDdxLTMtMi0xIDRsMiA2cTIgMSA1LTkgNy0xOCAxMC0xNiAzIDAgNyA1IDQgNyA3IDcgNC0xIDEtMzNsLTEtMjEtMTAtMTItOS0xNXEwLTUgOC0xIDUgMiA2IDZsMiA2cTMgNCAxLTQgMC0xMCAzLTEwYzQgMCA5IDEwIDcgMTNsLTEgOHExIDggNCAxMmwzIDMtMi0xNWMtMi0xNi0yLTE5IDEtMjBxMyAwIDUgNGw0IDVoMnE2LTQgOCA5IDAgOC00IDgtMyAwLTQtNiAxLTgtMy01Yy0xIDItMSAzIDEgMTlsMiAxNyA1IDdjNiAxMCAxMiAyMSAxMSAyMnEtMiAzLTUgMmwtNS04LTUtOCAxIDhjMCAxMSAwIDExLTMgMTFxLTUgMy01LTdsLTEtMTZjMC04LTEtMTAtNC0xNWwtNC01djE5YzEgMjEgMCAyNS01IDI4cS02IDUtMTMtM2wtNC01LTQgOXEtNiAxNC0xMSAxNS05LTEtMTEtMTYtMS04LTUtMWMtMyA1LTEyIDEzLTE5IDE3cS04IDQtOC0yLTEtMiA2LTZjOS01IDE3LTE0IDE3LTE4bC01LTc4cTItNCA1LTFtODkgNSA0IDZxMSAxLTIgM2wtMiAyIDQgMjRxNCAyNSA0IDM1YzAgMTAgMCAxMS0zIDE3cS03IDEzLTE5IDE0LTggMC03LTItMi00IDctNiAxNS0yIDE0LTIzYTcwOCA3MDggMCAwIDAtOC03NWMzLTIgMy0xIDggNW0tMjExIDE5IDEgNHEwIDMgMiAyIDUgMCA1IDRjMCA0LTkgNi0xMyAyLTQtNSAwLTE3IDUtMTJtMTA4IDFoMmw0LTFxNCAyIDAgNy03IDYtMTEtMXYtNXEzLTIgNSAwbTU1IDJxMyA0LTEgNi0yIDAtMSA1dC0xIDZxLTEgMi0xMC02LTgtNy02LTkgMy00IDcgMGwyIDIgMi0zcTUtMyA4LTFtLTEzMSAxM2MzIDIgNiAxNCA2IDE3cS0xIDYgNiAxbDEwLTRxNS0xIDctNCA0LTkgMTAtMTIgMTAgMCAxMSA5IDAgNy0xNiAxM2wtMiAxIDEzIDFjMTYgMCAxNiAwIDEzIDlxLTIgNy00IDdsLTEwIDJxLTE5IDMtMTcgOSAxIDIgNCAzIDYgMyAzIDdsLTcgMXEtMTMtMi0yMS0xMGwtMy0zLTIgM3EtNyAxMC0xOSAxMy0xMCAyLTE1LTEwbC01IDJxLTE4IDEwLTE5IDhsLTItM2MwLTIgMS0yIDE1LTExbDktNnExLTMgNS00YzMgMSAxMC01IDEyLTlxMy02LTEtMTVsLTItOHExLTUgNi02YzMgMCA4IDUgOCA3cS0xIDQtNCAzdjFsMSAxMGMxIDktMSAxMy0xMCAyMWwtNyA2IDIgM3E1IDkgMTUtMiAxMC04IDEwLTIzIDAtMTAtNi0yNHYtNHEzLTQgNiAxbTE3IDJxMiAzIDQgMCAxMS0zIDUgNWMtNCA1LTEyIDUtMTUtMXYtNHptMTE4IDUgMSAycTEgMi03IDhjLTggNi05IDctMTEgNXEtNS00IDYtMTBjOC02IDgtNiAxMS01bS0yMjkgM3EzIDItMTAgMTAtMTIgOC0xMyAzLTUtMyA5LTEwIDEzLTggMTQtM20yMjkgMTBjMyAyIDQgOSAzIDExcS0zIDMtNiAxYy0yLTItMy0xMS0xLTEzcTEtMiA0IDFtLTE3MiA3cTMgMyAyIDcgMSA1LTMgNS0zIDEtMy0zbC0yLTRxLTMtMy0xLTYgNC0yIDcgMW0tNzkgOSAxIDhxMCA5IDMgNiA0LTEgNCAzLTEgNy03IDctNy0xLTctMTQtMS05IDItMTB6bTE2OCAxMnEwIDQgMyAydDQgM3EtMiA2LTggOGwtNC0ycS0zLTMtNC0yLTQgMC01LTRsNS02cTctNiA3LTQgMyAxIDIgNW0xMDIgM3E0IDQgMSA5LTcgNy03LTR0Ni01bS00MiA3M2MwIDIgMSAyIDEyIDJxMjQtMSAyMiAxMSAwIDctNiAxMGMtNCAxLTMxIDItMzQgMHEtMi0xLTItNnYtNGgtODJsLTc0LTFjLTE2IDAtMjgtMTAtMjgtMTBoOTJjOTEgMCA5Mi0xIDkyLTJxLTEtMyA0LTVjNS0yIDQgNCA0IDUiLz48cGF0aCBkPSJtMTk1IDg2IDEgMSAxLTEtMS0xcS0yIDAtMSAxbTg0IDVxLTIgMiAxIDVsMyAzLTEtNC0xLTV6bS0xMjUgNDVxLTMgMy0xIDQgNS0xIDYtNHptMTEwLTdxLTQgNSAwIDMgNi00IDItNHptLTMxIDMwcTAgNiA0IDhsNSA0cTMgMiAyLTMgMC0zIDQtNyA0LTMgMi00bC0xMy0zaC01em0xMDQgMTAxcS0xIDMgMTMgMmMxMSAwIDEzIDAgMTQtMmwtMTMtMXoiLz48L2c+PC9zdmc+","gb-wls":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YxNzFIMHoiLz48cGF0aCBmaWxsPSIjNTI5RTNDIiBkPSJNMCAxNzFoNTEzdjE3MUgweiIvPjxwYXRoIGZpbGw9IiNEMTFDMUMiIGQ9Im0yMDEgMjU5LjggMjguMi00LjgtMjEuOC0xMC4zIDE0LjktOC40czI1LjIgMjEuMiAyNS4yIDE0LjRjMC03LjMgMjMuNy00LjEgMjIuNy0xNC40LTEuMy0xNC4xLTI2LjItMS0zMC42LTE4LjctMi41LTkuOS0xMC4zLTguNi0xMC4zLTguNmwtMjUuMSA4LjYtMTIuNSAxOC43LTYuMi0xOC43cy0xNC42IDExLjktMTkuNSAxOC43Yy01LjIgNy4zLTEwLjcgMjMuNS0xMC43IDIzLjVsMjUuNiAxMC43LTM3LjMtNi42LTI3LjIgNi42LTE2LjcgNC42IDcuMy03LjctMTUtNy42IDE1LTktNy4zLTYuMSAzMi4zIDYuMXMxMS44LTEuMiAxNi4zLTYuMWM1LjYtNi4yIDEwLjEtMjcuMSAxMC4xLTI3LjFsLTE0LjgtOC42LTExLjYgMjFzLTgtMTkuOS0xNS42LTMxYy01LjctOC4zLTI0LjMtMjcuMy0yNC4zLTI3LjNsLTI0IDEyLjYgMTMuNC0yNi43czEwLjYtOS4zIDMuOS0xOC44Yy02LjgtOS41LTEyLjQtMzAuOS0xMi40LTMwLjlzMTQuMSAyNC40IDE5LjIgMjIuNWM3LjItMi43LTktMjUgMC0yOC45IDYuNS0yLjkgNy42IDI1LjUgNy42IDI1LjVsNy4zLTEzLjl2MTcuM3MtNC4zIDIwLjcgMyAzM2M3LjIgMTIuMyAyOC43IDIwLjkgMjguNyAyMC45cy01LjYtMTIuMyAwLTM2YzMuOC0xNiAxNy4yLTQzLjQgMjMuNi01Mi4xIDMuMy00LjYtMjYuNyAxNy0yNi43IDE3di0xN2wtMjguNi0yLjktNy4zIDguMy0xOC4zLTMwTDEwNCA4My4xaDM0LjZsLTYuNy04LjNIMTA0czUuOS0xMi4xIDM0LjYtMTIuMWwxMy42LTkuMnMxOC42LjUgMjkgLjljOS4zLjQgMjYuMS0xMS41IDI2LjEtMTEuNWw0LjcgMTEuNS0xMSAxNy4zIDExLjEgMTEuNC00LjcgNyA4LjEgMTEuNUgyMDFsMTEuMSAxNy45LTExLjEtNi4zIDYuNCAxNy4zLTYuNCAxNy44IDI4LjItOS41czAtMjUuNiAxMC4zLTM3LjJDMjcxLjEgNjkuMiAzMjIuNiA0MyAzMjIuNiA0M3MtMi43IDIzLjUgNC45IDI1LjRjMTEuMSAyLjcgNTkuNC0xOS40IDU5LjQtMTkuNHMtMjkgMzEuMy0yMy4xIDM0LjFjMy4yIDEuNSA4LjUgNyA4LjUgN3MtMjUuMSAyMC41LTI5LjMgMjkuM2MtNC4yIDguOCA2LjEgMTkuNCA2LjEgMTkuNHMtMjEuNyAwLTMyLjUgOS41YzMyLjUgMCA1OS4xIDE1LjQgNzQuOCA0IDEwLjUtNy42LTM3LjctMi45LTMxLjQtMjEuOSAyLjQtNy4xIDguNS0xNS4yIDIyLjYtMTcuM3MxOS4xIDYuMyAxOS4xIDYuM2w3LjYtMTEuNWgtMjIuNGw0MC42LTM5LjYgNS4zIDUxLjEtMTMuNy0xMS40LTYuMiAxOS4yYzE0LjYgNDQuNi01Mi44IDU0LjEtNTIuOCA1NC4xbDQxLjYgMjcuOC0xNC44IDQuMi00LjIgNDEuNyAxOS4xIDE1LjUtMjUtNi42LTQ5LjIgMTEuMiA5LjgtMTUuMy0yMC42IDQuMSAxMy43LTEzLjEtMTMuNy02LjEgMTcuNi00LjkgMjIuMSAxNS4yczExLTE0LjIgMTIuMi0yMS43YzEuMy03LjgtNC44LTI0LjItNC44LTI0LjJzLTMyLjYtLjctNDQuMS0zLjUtMTguMi0xMS45LTE4LjItMTEuOWwtMTMuMSAxNS40czQ1LjUgMTcuMSAzNC4xIDI0LjJjLTIuNiAxLjctMTUuNy0zLjItMTUuNy0zLjJzLTIyLjQgMjYuMi0zNi44IDI5LjdjLTYuNSAxLjYgMTguMyAxMC43IDE4LjMgMTAuN3MtMjEuMi0zLjQtMzItNi42Yy0xMS4zLTMuNC00NC40IDYuNi00NC40IDYuNmwtMTEtMTAuN3pNMzgzLjkgMTM4YzMuMSAwIDUuNy0yLjYgNS43LTUuN3MtMi42LTUuNy01LjctNS43LTUuNyAyLjYtNS43IDUuNyAyLjUgNS43IDUuNyA1Ljd6Ii8+PC9zdmc+","eg":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBkPSJNMCAyMjhoNTEzdjExNEgweiIvPjxwYXRoIGZpbGw9IiNDMDkzMDAiIGQ9Ik0yMjAuMyAyMDQuNHMwLTU4LjQgNC41LTY0LjdjMy4xLTQuMyAxNi44IDUuMiAyMi43IDQuNSAwIDAgNC4yLTcuNSA0LjUtMTIgLjMtNC42LTEuMS03LjYtNC45LTYuMiAwIDAtMS4yLTIuMS41LTMuMyAxLjYtMS4yIDUuNi4xIDUuNi4xcy0uNS0xIDEuNi0uOWMyLjkuMiA3LjIgMS40IDcuNCA1LjYuMiAzLjEuMyA3LjcuNCA4LjcuNyA2LjggMi43IDguNyAyLjcgOC43czE4LjQtOS4yIDIyLTUuMmMzLjMgMy44IDQuNSA2NC43IDQuNSA2NC43bC0xOC4xLTE2LjggMTIuMSAyOS41cy0xNC40IDIuNC0yOC45IDIuNGMtMTQuNSAwLTMxLjEtNC4yLTMxLjEtNC4ybDEzLjgtMjguMi0xOS4zIDE3LjN6Ii8+PC9zdmc+","qa":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjOGExNTM4IiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwdjM0MmgxNTAuM2wzNy43LTE5LjYtMzcuNy0xOC45IDM3LjctMTktMzcuNy0xOC45IDM3LjctMTktMzcuNy0xOSAzNy43LTE4LjktMzcuNy0xOSAzNy43LTE5LTM3LjctMTguOSAzNy43LTE5LTM3LjctMTguOSAzNy43LTE5LTM3LjctMTlMMTg4IDU3bC0zNy43LTE5TDE4OCAxOS4xIDE1MC4zIDB6Ii8+PC9zdmc+","ca":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48ZyBmaWxsPSJyZWQiPjxwYXRoIGQ9Ik0wIDBoMTQydjM0Mkgwek0zNzEgMGgxNDJ2MzQySDM3MXpNMzA2LjUgMjA2bDUwLjQtMjUuMi0yNS4yLTEyLjZWMTQzbC01MC40IDI1LjIgMjUuMi01MC40aC0yNS4yTDI1Ni4xIDgwbC0yNS4yIDM3LjhoLTI1LjJsMjUuMiA1MC40LTUwLjQtMjUuMnYyNS4ybC0yNS4yIDEyLjYgNTAuNCAyNS4yLTEyLjYgMjUuMmg1MC40VjI2OWgyNS4ydi0zNy44aDUwLjR6Ii8+PC9nPjwvc3ZnPg==","ci":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjMDA5ZTYwIiBkPSJNMzQyIDBoMTcxdjM0MkgzNDJ6Ii8+PHBhdGggZmlsbD0iI2Y3N2YwMCIgZD0iTTAgMGgxNzF2MzQySDB6Ii8+PC9zdmc+","ve":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMi41IDE1Ij48cGF0aCBmaWxsPSIjRkZDRTAwIiBkPSJNMCAwaDIyLjV2NUgweiIvPjxwYXRoIGZpbGw9IiMyMDM4OTkiIGQ9Ik0wIDVoMjIuNXY1SDB6Ii8+PHBhdGggZmlsbD0iI0Q4MkIyQiIgZD0iTTAgMTBoMjIuNXY1SDB6Ii8+PHBhdGggZmlsbD0iI0ZGRiIgZD0ibTEyLjEzIDUuMzguMTQuNDYuNDUuMTQtLjM5LjI3LjAxLjQ4LS4zOC0uMjktLjQ1LjE1LjE1LS40NC0uMjgtLjM4aC40N3pNMTAuMzYgNS4zOGwuMjcuMzloLjQ3bC0uMjguMzguMTUuNDUtLjQ1LS4xNi0uMzguMjguMDEtLjQ3LS4zOS0uMjguNDUtLjEzek0xMy44IDUuOTRsLS4wMS40OC4zOS4yNy0uNDYuMTQtLjE0LjQ1LS4yNy0uMzhoLS40OGwuMjktLjM4LS4xNS0uNDUuNDUuMTZ6TTguNjkgNS45NmwuNC4yNy40NC0uMTgtLjEzLjQ2LjMuMzYtLjQ3LjAyLS4yNi40LS4xNi0uNDQtLjQ2LS4xMi4zNy0uM3pNMTUuMjQgNy4xM2wtLjIuNDQuMjUuNC0uNDctLjA1LS4zMS4zNi0uMS0uNDYtLjQzLS4xOC40MS0uMjQuMDMtLjQ3LjM1LjMxek0xNS40MyA4LjI1bC4yMS40My40Ny4wNy0uMzQuMzMuMDguNDYtLjQyLS4yMi0uNDIuMjIuMDgtLjQ2LS4zNC0uMzMuNDctLjA3ek03IDguMmwuMjEuNDMuNDcuMDYtLjM0LjMzLjA4LjQ3TDcgOS4yN2wtLjQyLjIyLjA4LS40Ny0uMzQtLjMzLjQ3LS4wNnpNNy4zMSA3LjA1bC40NS4xNC4zOC0uMjl2LjQ4bC4zOS4yNi0uNDUuMTUtLjEzLjQ2LS4yOC0uMzgtLjQ3LjAxLjI3LS4zOHoiLz48L3N2Zz4=","pl":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjZGMxNDNjIiBkPSJNMCAxNzFoNTEzdjE3MUgweiIvPjwvc3ZnPg==","hr":"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTMgMzQyIj48cGF0aCBmaWxsPSIjRkZGIiBkPSJNMCAwaDUxM3YzNDJIMHoiLz48cGF0aCBmaWxsPSIjRDgwMDI3IiBkPSJNMCAwaDUxM3YxMTRIMHoiLz48cGF0aCBmaWxsPSIjMDA1MkI0IiBkPSJNMCAyMjhoNTEzdjExNEgweiIvPjxnIGZpbGw9IiMzMzhBRjMiPjxwYXRoIGQ9Ik0zMDkuMyAxMTMuMnYtNDRsMTcuNS0xNC40IDE3LjcgMTQuNHY0NHpNMjAzLjcgMTEzLjJ2LTQ0bC0xNy4zLTE0LjQtMTcuOSAxNC40djQ0ek0yMzguOSAxMTMuMnYtNDRsMTcuNi0xNC40IDE3LjYgMTQuNHY0NHoiLz48L2c+PGcgZmlsbD0iIzAwNTJCNCI+PHBhdGggZD0iTTMwOS4zIDExMy4yaC0zNS4ydi00NGwxNy41LTE0LjQgMTcuNyAxNC40ek0yMzguOSAxMTMuMmgtMzUuMnYtNDRsMTcuNS0xNC40IDE3LjcgMTQuNHoiLz48L2c+PHBhdGggc3Ryb2tlPSIjRDgwMDI3IiBmaWxsPSIjRkZGIiBkPSJNMTY4LjUgMTEzLjJ2MTAxLjljMCAyNC4zIDE0LjQgNDYuMiAzNS40IDU5LjQgMjEuMyAxMy40IDQyLjEgMTQuNyA1Mi42IDE0LjdzMzEuNC0xLjcgNTIuNi0xNC44YzIxLTEzIDM1LjQtMzUuMSAzNS40LTU5LjNWMTEzLjJoLTE3NnoiLz48ZyBmaWxsPSIjRDgwMDI3Ij48cGF0aCBkPSJNMTY4LjUgMTEzLjJoMzUuMnYzNS4yaC0zNS4yek0yMzguOSAxMTMuMmgzNS4ydjM1LjJoLTM1LjJ6TTMwOS4zIDExMy4yaDM1LjJ2MzUuMmgtMzUuMnpNMjAzLjcgMTQ4LjRoMzUuMnYzNS4yaC0zNS4yek0yNzQuMSAxNDguNGgzNS4ydjM1LjJoLTM1LjJ6TTE2OC41IDE4My42aDM1LjJ2MzUuMmgtMzUuMnpNMjAzLjcgMjE4LjhoMzUuMlYyNTRoLTM1LjJ6TTIzOC45IDE4My42aDM1LjJ2MzUuMmgtMzUuMnpNMzA5LjMgMTgzLjZoMzUuMnYzNS4yaC0zNS4yek0yNzQuMSAyMTguOGgzNS4yVjI1NGgtMzUuMnpNMzA5LjMgMjc0LjNjOC42LTUuNCAxNi4yLTEyLjMgMjItMjAuM2gtMjJ2MjAuM3pNMTgxLjcgMjU0YzUuOCA4IDEzLjMgMTQuOSAyMiAyMC40VjI1NGgtMjJ6TTIzOC45IDI1NHYzMy43YzcuMiAxLjIgMTMuMyAxLjUgMTcuNiAxLjUgNC4zIDAgMTAuNC0uMyAxNy42LTEuNlYyNTRoLTM1LjJ6Ii8+PC9nPjwvc3ZnPg=="};
 const flagImg=c=>`<img src="data:image/svg+xml;base64,${FLAGS[c]||""}" alt="">`;
-
-// ---------- Estado local ----------
 const $=id=>document.getElementById(id);
-let pid;try{pid=localStorage.getItem("pc_pid")}catch(e){}
-if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem("pc_pid",pid)}catch(e){}}
-let myName="",myCountry="",roomCode=null,S=null,lastHolder=null;
-try{myName=localStorage.getItem("pc_name")||"";myCountry=localStorage.getItem("pc_country")||""}catch(e){}
-$("name").value=myName;
-const urlCode=new URLSearchParams(location.search).get("sala");
-if(urlCode)$("code").value=urlCode.toUpperCase();
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function hash(s){let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function lum(hex){const n=parseInt(hex.slice(1),16);return((n>>16)*.299+((n>>8)&255)*.587+(n&255)*.114)/255}
 
-// selector de banderas
-function renderFlags(){
-  $("flags").innerHTML=TEAMS.map(t=>`<button class="flag${t[0]===myCountry?" sel":""}" data-c="${t[0]}" title="${t[1]}">${flagImg(t[0])}<span>${t[1]}</span></button>`).join("");
-  $("flags").querySelectorAll(".flag").forEach(b=>b.onclick=()=>{myCountry=b.dataset.c;try{localStorage.setItem("pc_country",myCountry)}catch(e){};renderFlags();renderPreview()});
+// ---------- Personaje (más realista) ----------
+const SKIN=["#f1cfae","#e2b48d","#c98f62","#9b6542","#6e4328","#f6dcc4"],HAIR=["#1f150d","#3b2414","#5a3a1e","#8a5a2b","#c99a55","#111111","#6b4a2e"],BOOT=["#1b1b1b","#f2f2f2","#e2bd52","#ff6a2a","#2c7bd6","#d6305a"];
+let uid=0;
+function charSVG(code,seed){
+  const t=TEAM[code]||TEAMS[0],c1=t[2],c2=t[3],pat=t[4],sh=t[5],so=t[6],h=hash(seed||code),id="k"+(uid++);
+  const sk=SKIN[h%SKIN.length],hr=HAIR[(h>>3)%HAIR.length],style=(h>>6)%6,num=[10,9,7,11,8,5,4,3,6,2,14,19,23][(h>>9)%13],boot=BOOT[(h>>12)%BOOT.length],beard=(h>>15)%5===0;
+  const trim=pat==="plain"?(lum(c1)>.6?"#1d2a44":"#ffffff"):c2,numc=lum(c1)>.6?(pat==="plain"?"#1d2a44":c2):"#ffffff";
+  let p="";
+  if(pat==="vstripes")for(let x=36;x<66;x+=7)p+=`<rect x="${x}" y="58" width="3.5" height="56" fill="${c2}"/>`;
+  if(pat==="hoops")for(let y=66;y<114;y+=9)p+=`<rect x="30" y="${y}" width="40" height="4.5" fill="${c2}"/>`;
+  if(pat==="sash")p=`<path d="M33 60l9 0 26 52-9 0z" fill="${c2}"/>`;
+  if(pat==="checks")for(let y=58;y<114;y+=5)for(let x=32;x<68;x+=5)if(((x-32)/5+(y-58)/5)%2<1)p+=`<rect x="${x}" y="${y}" width="5" height="5" fill="${c2}"/>`;
+  let hairBack="",hairTop="";
+  if(style===0)hairTop=`<path d="M37.6 35c-.6-10 4.5-16 12.4-16s13 6 12.4 16c-2.2-5.6-6.4-8.2-12.4-8.2s-10.2 2.6-12.4 8.2z" fill="${hr}"/>`;
+  if(style===1)hairTop=`<path d="M38 33c0-8.6 5-13.4 12-13.4S62 24.4 62 33c-2.6-4.4-6.6-6.4-12-6.4S40.6 28.6 38 33z" fill="${hr}" opacity=".8"/>`;
+  if(style===2)hairTop=`<g fill="${hr}">${[[40,27],[44,22.5],[50,21],[56,22.5],[60,27],[42,24],[47,21.5],[53,21.5],[58,24],[38.6,31.5],[61.4,31.5]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.3"/>`).join("")}</g>`;
+  if(style===3){hairBack=`<path d="M36.4 36c-1-12 4.6-17.6 13.6-17.6S64.6 24 63.6 36l1 18-5 1-1.6-14H42l-1.6 14-5-1z" fill="${hr}"/>`;hairTop=`<path d="M37.4 35c-.4-10 4.8-15.8 12.6-15.8S63 25 62.6 35c-3-5-6.8-7.6-12.6-7.6-4 0-7 1.2-9.2 3.4-1.4 1.4-2.6 2.8-3.4 4.2z" fill="${hr}"/>`}
+  if(style===4)hairTop=`<path d="M37.8 37c-.6-3 .4-6 1.8-8l1 7zM62.2 37c.6-3-.4-6-1.8-8l-1 7z" fill="${hr}"/>`;
+  if(style===5)hairTop=`<path d="M38 33c-1-9 4-15 12-15.6 3-.2 6 .6 8 2.4 3 2.4 4.4 6.6 4 13.2-2-4-4.4-6.4-7.6-7.2l-4.4 2.6-3-2.4c-4 .8-7 3.2-9 7z" fill="${hr}"/>`;
+  return `<svg viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
+  <defs><clipPath id="${id}c"><path d="M33 61q17-5 34 0l-1 53H34z"/></clipPath>
+   <linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+   <radialGradient id="${id}f" cx="42%" cy="40%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></radialGradient></defs>
+  <ellipse cx="50" cy="194" rx="20" ry="3.4" fill="#000" opacity=".28"/>
+  ${hairBack}
+  <g><path d="M37 130h10l-.6 18h-8.8z" fill="${sk}"/><path d="M37.4 146h9l-.6 37h-7.6z" fill="${so}"/><rect x="37.4" y="147" width="9" height="3" fill="${trim}" opacity=".9"/>
+   <path d="M37 182h10l1.4 7.6q-6 3-15.8 1.4 0-5.4 4.4-9z" fill="${boot}"/><path d="M34 190.2h14" stroke="#000" stroke-opacity=".35" stroke-width="1"/></g>
+  <g class="legR"><path d="M53 130h10l-.6 18h-8.8z" fill="${sk}"/><path d="M53.6 146h9l-.6 37h-7.6z" fill="${so}"/><rect x="53.6" y="147" width="9" height="3" fill="${trim}" opacity=".9"/>
+   <path d="M53 182h10q4.4 3.6 4.4 9-9.8 1.6-15.8-1.4z" fill="${boot}"/><path d="M52 190.2h14" stroke="#000" stroke-opacity=".35" stroke-width="1"/></g>
+  <path d="M34 110h32l2.4 23-15.4 1.4L50 125l-3 9.4-15.4-1.4z" fill="${sh}"/><path d="M34 110h32l2.4 23-15.4 1.4L50 125l-3 9.4-15.4-1.4z" fill="url(#${id}s)"/>
+  <path d="M33.4 113l-1.6 19M66.6 113l1.6 19" stroke="${trim}" stroke-width="1.6" opacity=".85"/>
+  <path d="M27 84q-4 16-2.6 31.4 1.4 4.6 5 2.6l1.4-16.6 3.4-15.6z" fill="${sk}"/><path d="M73 84q4 16 2.6 31.4-1.4 4.6-5 2.6l-1.4-16.6-3.4-15.6z" fill="${sk}"/>
+  <path d="M27 84q-4 16-2.6 31.4 1.4 4.6 5 2.6l1.4-16.6 3.4-15.6zM73 84q4 16 2.6 31.4-1.4 4.6-5 2.6l-1.4-16.6-3.4-15.6z" fill="url(#${id}s)"/>
+  <path d="M44.4 49h11.2v13H44.4z" fill="${sk}"/><path d="M44.4 53q5.6 4 11.2 0v3q-5.6 3-11.2 0z" fill="#000" opacity=".15"/>
+  <path d="M33 61q17-5 34 0l5.2 3 3.4 21-9.8 1.8-.8 27.2H34l-.8-27.2-9.8-1.8 3.4-21z" fill="${c1}"/>
+  <g clip-path="url(#${id}c)">${p}</g>
+  <path d="M23.4 85l9.8 1.8M76.6 85l-9.8 1.8" stroke="${trim}" stroke-width="2.4"/>
+  <path d="M33 61q17-5 34 0l5.2 3 3.4 21-9.8 1.8-.8 27.2H34l-.8-27.2-9.8-1.8 3.4-21z" fill="url(#${id}s)"/>
+  <path d="M43.4 60.6q6.6 6.6 13.2 0" fill="none" stroke="${trim}" stroke-width="2.6"/>
+  <text x="50" y="95" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="13" fill="${numc}" opacity=".92">${num}</text>
+  <ellipse cx="37.6" cy="38" rx="2.3" ry="4" fill="${sk}"/><ellipse cx="62.4" cy="38" rx="2.3" ry="4" fill="${sk}"/>
+  <path d="M38.4 35.6c0-9.2 5-14.6 11.6-14.6s11.6 5.4 11.6 14.6c0 6.4-1.8 10.8-5 13.6-2 1.8-4.2 2.8-6.6 2.8s-4.6-1-6.6-2.8c-3.2-2.8-5-7.2-5-13.6z" fill="${sk}"/>
+  <path d="M38.4 35.6c0-9.2 5-14.6 11.6-14.6s11.6 5.4 11.6 14.6c0 6.4-1.8 10.8-5 13.6-2 1.8-4.2 2.8-6.6 2.8s-4.6-1-6.6-2.8c-3.2-2.8-5-7.2-5-13.6z" fill="url(#${id}f)"/>
+  ${beard?`<path d="M39.6 41.6c1 5 3 8.4 6 10.4 2.6 1.4 5.2 1.4 7.8 0 3-2 5-5.4 6-10.4-1.6 3-3.6 4.6-6 5h-7.8c-2.4-.4-4.4-2-6-5z" fill="${hr}" opacity=".75"/>`:""}
+  ${hairTop}
+  <path d="M42.6 33.6q2.6-1.6 5 0M52.4 33.6q2.4-1.6 5 0" stroke="${hr}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="45.2" cy="37.2" rx="2.4" ry="1.5" fill="#fff"/><ellipse cx="54.8" cy="37.2" rx="2.4" ry="1.5" fill="#fff"/>
+  <circle cx="45.4" cy="37.2" r="1.2" fill="#3a2a1c"/><circle cx="55" cy="37.2" r="1.2" fill="#3a2a1c"/>
+  <circle cx="45.8" cy="36.8" r=".35" fill="#fff"/><circle cx="55.4" cy="36.8" r=".35" fill="#fff"/>
+  <path d="M50 38.4q-1.4 3.6-.2 5 1.4.6 2.2-.2" stroke="#000" stroke-opacity=".28" stroke-width=".9" fill="none" stroke-linecap="round"/>
+  <path d="M46.6 46.4q3.4 1.8 6.8 0" stroke="#8a4434" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+  </svg>`;
 }
-function renderPreview(){
-  $("pv").innerHTML=myCountry?charSVG(myCountry,myName||pid):`<div style="color:var(--mut);padding-top:70px">Elegí una bandera</div>`;
-  $("pvname").textContent=$("name").value.trim()||"Tu nombre";
-  $("pvcountry").textContent=myCountry?TEAM[myCountry][1]:"";
-}
-$("name").oninput=()=>{renderPreview()};
-renderFlags();renderPreview();
 
-function show(v){["entry","lobby","game"].forEach(x=>$(x).classList.toggle("hidden",x!==v));$("over").classList.add("hidden")}
-
-// ---------- Sonido ----------
+// ---------- Tema y sonido ----------
+function setThemeIcon(){$("theme").textContent=document.documentElement.dataset.theme==="dark"?"☀️":"🌙"}
+setThemeIcon();
+$("theme").onclick=()=>{const d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("tg_theme",n)}catch(e){}setThemeIcon()};
 let AC=null,muted=false;try{muted=localStorage.getItem("pc_mute")==="1"}catch(e){}
 $("mute").textContent=muted?"🔇":"🔊";
 $("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊";try{localStorage.setItem("pc_mute",muted?"1":"0")}catch(e){}};
 function beep(f,d,type="square",vol=.05){if(muted)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 function boomSound(){if(muted)return;try{AC=AC||new AudioContext();const n=AC.sampleRate*.8,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=.5;s.buffer=b;s.connect(g).connect(AC.destination);s.start()}catch(e){}}
 let tickT=null;
-function ticking(){clearTimeout(tickT);if(!S||S.phase!=="playing")return;beep(S.hurry?1200:900,.05);tickT=setTimeout(ticking,S.hurry?220:560)}
+function ticking(){clearTimeout(tickT);if(!S||S.phase!=="playing")return;const h=S.heat||0;beep(800+h*120,.05);tickT=setTimeout(ticking,[620,520,420,300,190][h])}
+
+// ---------- Estado local ----------
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let pid=LS.get("pc_pid2",null);if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);LS.set("pc_pid2",pid)}
+let prof=LS.get("pc_prof",{name:"",country:""}),myLigas=LS.get("pc_ligas",[]);
+let L=null,S=null,cards=[],tab="partida",ligaId=null,pending=null;
+
+function flagGrid(el,sel,onPick){
+  el.innerHTML=TEAMS.map(t=>`<button class="flag${t[0]===sel?" sel":""}" data-c="${t[0]}" title="${t[1]}">${flagImg(t[0])}<span>${t[1]}</span></button>`).join("");
+  el.querySelectorAll(".flag").forEach(b=>b.onclick=()=>{el.querySelectorAll(".flag").forEach(x=>x.classList.toggle("sel",x===b));onPick(b.dataset.c)});
+}
+function renderProfile(){
+  $("name").value=prof.name;
+  flagGrid($("flags"),prof.country,c=>{prof.country=c;LS.set("pc_prof",prof);preview()});
+  preview();
+}
+function preview(){$("pv").innerHTML=prof.country?charSVG(prof.country,pid):`<div class="mut" style="padding-top:90px;font-size:13px">Elegí una bandera</div>`;$("pvc").textContent=prof.country?TEAM[prof.country][1]:""}
+$("name").oninput=()=>{prof.name=$("name").value.trim();LS.set("pc_prof",prof)};
+function profOk(errEl){
+  prof.name=$("name").value.trim();LS.set("pc_prof",prof);
+  if(!prof.name){errEl.textContent="Escribí tu nombre en \"Tu jugador\".";return false}
+  if(!prof.country){errEl.textContent="Elegí tu selección en \"Tu jugador\".";return false}
+  errEl.textContent="";return true;
+}
+function show(v){$("inicio").classList.toggle("hidden",v!=="inicio");$("liga").classList.toggle("hidden",v!=="liga");if(v!=="inicio")$("invite").classList.add("hidden")}
 
 // ---------- Socket ----------
 const socket=io();
-socket.on("connect",()=>{if(roomCode)socket.emit("join",{code:roomCode,name:myName,country:myCountry,pid})});
-socket.on("problem",m=>{const e=$("lobby").classList.contains("hidden")?$("err1"):$("err2");e.textContent=m;setTimeout(()=>{if(e.textContent===m)e.textContent=""},4000)});
-socket.on("joined",({code})=>{roomCode=code;history.replaceState(null,"","?sala="+code)});
-function entryCheck(){
-  myName=$("name").value.trim();
-  if(!myName){$("err1").textContent="Escribí tu nombre.";return false}
-  if(!myCountry){$("err1").textContent="Elegí una bandera.";return false}
-  try{localStorage.setItem("pc_name",myName)}catch(e){}
-  $("err1").textContent="";return true;
-}
-$("create").onclick=()=>{if(entryCheck())socket.emit("create",{name:myName,country:myCountry,pid})};
-$("join").onclick=()=>{const c=$("code").value.trim().toUpperCase();if(c.length!==4){$("err1").textContent="El código tiene 4 letras.";return}if(entryCheck())socket.emit("join",{code:c,name:myName,country:myCountry,pid})};
-$("code").onkeydown=e=>{if(e.key==="Enter")$("join").click()};
-$("leave").onclick=()=>{socket.emit("leave");roomCode=null;S=null;history.replaceState(null,"","/pelota");show("entry")};
-$("copy").onclick=async()=>{const link=location.origin+"/pelota?sala="+roomCode;try{await navigator.clipboard.writeText(link);$("copy").textContent="¡Link copiado!"}catch(e){$("copy").textContent=link}setTimeout(()=>$("copy").textContent="Copiar link de invitación",2500)};
-$("fuse").onchange=e=>socket.emit("fuse",e.target.value);
-$("start").onclick=()=>socket.emit("start");
-$("again").onclick=()=>socket.emit("lobby");
+socket.on("connect",()=>{if(ligaId)entrar(ligaId,true);else loadLigas()});
+socket.on("problema",m=>{const e=$("liga").classList.contains("hidden")?$("err1"):(tab==="perfil"?$("err3"):$("err2"));e.textContent=m;setTimeout(()=>{if(e.textContent===m)e.textContent=""},4500)});
 
-socket.on("state",st=>{
-  const prev=S;S=st;
-  if(st.phase==="lobby")renderLobby();
-  else{show("game");renderGame(prev)}
-  if(st.phase==="over")renderOver();
-  if(st.phase==="playing"&&(!prev||prev.phase!=="playing"||prev.hurry!==st.hurry))ticking();
+function loadLigas(){
+  if(!myLigas.length){$("misligas").innerHTML=`<div class="mut">Todavía no estás en ninguna liga. Creá una o unite con un código.</div>`;return}
+  socket.emit("misLigas",myLigas,list=>{
+    const ids=new Set(list.map(l=>l.id));
+    if(list.length!==myLigas.length&&socket.connected){myLigas=myLigas.filter(x=>ids.has(x));LS.set("pc_ligas",myLigas)}
+    $("misligas").innerHTML=list.length?list.map(l=>`<button class="liga-row" data-id="${esc(l.id)}"><span><b>${esc(l.name)}</b><small>${l.members} jugador${l.members===1?"":"es"} · ${l.games} partida${l.games===1?"":"s"}${l.online?` · <span style="color:var(--ok)">${l.online} conectado${l.online===1?"":"s"}</span>`:""}</small></span><span class="btn">Entrar</span></button>`).join(""):`<div class="mut">Todavía no estás en ninguna liga.</div>`;
+    $("misligas").querySelectorAll(".liga-row").forEach(b=>b.onclick=()=>entrar(b.dataset.id));
+  });
+}
+function entrar(id,silent){
+  id=String(id).toUpperCase();
+  const withProf=prof.name&&prof.country?{name:prof.name,country:prof.country}:null;
+  socket.emit("entrarLiga",{id,pid,perfil:pending===id?withProf:null},res=>{
+    if(res.error){show("inicio");$("err1").textContent=res.error;ligaId=null;loadLigas();return}
+    if(res.needProfile){
+      pending=id;show("inicio");
+      $("invite").classList.remove("hidden");$("invite").textContent=`Te invitaron a la liga "${res.name}". Completá tu jugador (nombre y selección) y tocá "Unirme".`;
+      $("lcode").value=id;return;
+    }
+    pending=null;ligaId=id;
+    if(!myLigas.includes(id)){myLigas.unshift(id);LS.set("pc_ligas",myLigas)}
+    history.replaceState(null,"","/pelota?liga="+id);
+    show("liga");if(!silent)setTab("partida");
+  });
+}
+$("crear").onclick=()=>{
+  if(!profOk($("err1")))return;const n=$("lname").value.trim();if(!n){$("err1").textContent="Ponele un nombre a tu liga.";return}
+  socket.emit("crearLiga",{name:n,pid,perfil:prof},r=>{if(r&&r.id){$("lname").value="";entrar(r.id)}});
+};
+$("unir").onclick=()=>{const c=$("lcode").value.trim().toUpperCase();if(c.length!==6){$("err1").textContent="El código de la liga tiene 6 caracteres.";return}if(!profOk($("err1")))return;pending=c;entrar(c)};
+$("lcode").onkeydown=e=>{if(e.key==="Enter")$("unir").click()};
+$("lname").onkeydown=e=>{if(e.key==="Enter")$("crear").click()};
+$("volver").onclick=()=>{socket.emit("salirLiga");ligaId=null;L=null;S=null;history.replaceState(null,"","/pelota");show("inicio");loadLigas()};
+$("copy").onclick=async()=>{const link=location.origin+"/pelota?liga="+ligaId;try{await navigator.clipboard.writeText(link);$("copy").textContent="¡Link copiado!"}catch(e){$("copy").textContent=link}setTimeout(()=>$("copy").textContent="Copiar link de invitación",2500)};
+$("ren").onclick=()=>{$("lnm").contentEditable="true";$("lnm").focus()};
+$("lnm").onblur=()=>{if($("lnm").contentEditable==="true"){$("lnm").contentEditable="false";const n=$("lnm").textContent.trim();if(n&&L&&n!==L.name)socket.emit("renombrarLiga",n);else if(L)$("lnm").textContent=L.name}};
+$("lnm").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("lnm").blur()}};
+
+$("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function setTab(t){tab=t;$("tabs").querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.t===t));["partida","posiciones","goleadores","historial","perfil"].forEach(x=>$("t-"+x).classList.toggle("hidden",x!==t));renderTab()}
+function renderTab(){if(!L)return;if(tab==="posiciones")renderPos();if(tab==="goleadores")renderGol();if(tab==="historial")renderHist();if(tab==="perfil")renderPerfil()}
+
+socket.on("liga",l=>{
+  L=l;$("lnm").textContent=l.name;$("lid").textContent=l.id;$("lmem").textContent=`${l.members.length} miembro${l.members.length===1?"":"s"}`;
+  $("ren").classList.toggle("hidden",l.owner!==pid);
+  renderTab();if(S)renderLobby();
 });
-socket.on("round",({round})=>{$("feed").innerHTML="";addFeed("sys",`Ronda ${round}: ¡nueva consigna!`)});
+const memb=p=>L&&L.members.find(m=>m.pid===p);
+const whoHTML=m=>`<span class="who">${flagImg(m.country)}${esc(m.name)}${m.pid===pid?' <span class="mut" style="font-weight:400">(vos)</span>':""}</span>`;
+const medal=i=>i===0?'<span class="medal">🥇</span>':i===1?'<span class="medal">🥈</span>':i===2?'<span class="medal">🥉</span>':i+1;
+function renderPos(){
+  const rows=L.members.slice().sort((a,b)=>b.wins-a.wins||(b.games?b.wins/b.games:0)-(a.games?a.wins/a.games:0)||b.correct-a.correct);
+  $("tpos").innerHTML=`<table class="t"><tr><th>#</th><th>Jugador</th><th class="n">PJ</th><th class="n">PG</th><th class="n">% Victorias</th><th class="n">💥 Explosiones</th></tr>${rows.map((m,i)=>`<tr class="${m.pid===pid?"me":""}"><td class="pos">${medal(i)}</td><td>${whoHTML(m)}</td><td class="n">${m.games}</td><td class="n"><b>${m.wins}</b></td><td class="n">${m.games?Math.round(m.wins/m.games*100)+"%":"–"}</td><td class="n">${m.booms}</td></tr>`).join("")}</table>`;
+}
+function renderGol(){
+  const rows=L.members.slice().sort((a,b)=>b.correct-a.correct||b.wins-a.wins);
+  $("tgol").innerHTML=`<table class="t"><tr><th>#</th><th>Jugador</th><th class="n">⚽ Goles</th><th class="n">PJ</th><th class="n">Promedio</th></tr>${rows.map((m,i)=>`<tr class="${m.pid===pid?"me":""}"><td class="pos">${medal(i)}</td><td>${whoHTML(m)}</td><td class="n"><b>${m.correct}</b></td><td class="n">${m.games}</td><td class="n">${m.games?(m.correct/m.games).toFixed(1):"–"}</td></tr>`).join("")}</table>`;
+}
+function renderHist(){
+  $("thist").innerHTML=L.history.length?L.history.map(h=>{const w=h.players.find(p=>p.pid===h.winner);const d=new Date(h.at);
+    return `<li><b>${d.toLocaleDateString("es-AR")} ${d.toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"})}</b> · 🏆 ${w?whoHTML(w):"Sin ganador"} · ${h.rounds} ronda${h.rounds===1?"":"s"}<div class="mut" style="margin-top:3px">${h.players.map(p=>`${esc(p.name)} (${p.correct} ⚽)`).join(" · ")}</div></li>`}).join(""):`<div class="mut">Todavía no se jugó ninguna partida en esta liga.</div>`;
+}
+let pCountry=null;
+function renderPerfil(){
+  const m=memb(pid);if(!m)return;
+  if(document.activeElement!==$("pname"))$("pname").value=m.name;
+  pCountry=pCountry||m.country;
+  flagGrid($("pflags"),pCountry,c=>{pCountry=c;$("ppv").innerHTML=charSVG(c,pid)});
+  $("ppv").innerHTML=charSVG(pCountry,pid);
+}
+$("psave").onclick=()=>{socket.emit("perfil",{name:$("pname").value.trim(),country:pCountry});prof={name:$("pname").value.trim()||prof.name,country:pCountry||prof.country};LS.set("pc_prof",prof);$("err3").style.color="var(--ok)";$("err3").textContent="¡Guardado!";setTimeout(()=>{$("err3").textContent="";$("err3").style.color=""},2000)};
+$("pquit").onclick=()=>{myLigas=myLigas.filter(x=>x!==ligaId);LS.set("pc_ligas",myLigas);$("volver").click()};
+
+// ---------- Sala / partida ----------
+socket.on("sala",st=>{
+  const prev=S;S=st;
+  const inGame=st.phase==="playing"||st.phase==="boom";
+  $("lobby").classList.toggle("hidden",inGame);$("game").classList.toggle("hidden",!inGame);
+  if(inGame)renderGame(prev);else renderLobby();
+  if(st.phase==="playing"&&(!prev||prev.phase!=="playing"))ticking();
+  if(st.phase==="over"&&prev&&prev.phase!=="over")showOver();
+});
+socket.on("cartas",c=>{cards=c;if(S&&S.phase==="playing")renderHand()});
+socket.on("ronda",({round})=>{$("feed").innerHTML="";addFeed("sys",`Ronda ${round}: ¡nueva consigna!`)});
 socket.on("feed",f=>{
-  if(f.ok){addFeed("ok",`<b>${esc(f.name)}</b>: ${esc(f.text)} ✓`);beep(660,.08,"triangle",.08)}
+  if(f.sys){addFeed("sys",esc(f.text));beep(440,.15,"triangle",.07);return}
+  if(f.ok){addFeed("ok",`<b>${esc(f.name)}</b>: ${esc(f.text)} ⚽`);beep(660,.08,"triangle",.08)}
   else{addFeed("no",`<b>${esc(f.name)}</b>: ${esc(f.text)} — ${f.why==="repetida"?"ya la dijeron":"no vale"}`);
     if(f.pid===pid){$("ans").select();$("turn").classList.remove("shake");void $("turn").offsetWidth;$("turn").classList.add("shake");beep(180,.18,"sawtooth",.06)}}
 });
 socket.on("boom",b=>{
   clearTimeout(tickT);boomSound();
-  const el=document.querySelector(`.pl[data-pid="${CSS.escape(b.pid)}"]`);
-  if(el){const x=document.createElement("div");x.className="boom";x.textContent="💥";x.style.left=el.style.left;x.style.top=el.style.top;$("pitch").appendChild(x);setTimeout(()=>x.remove(),1500)}
+  const el=$("pitch").querySelector(`.pl[data-pid="${CSS.escape(b.pid)}"]`);
+  if(el){const x=document.createElement("div");x.className="boom";x.textContent="💥";x.style.left=el.style.left;x.style.top=(parseFloat(el.style.top)-6)+"%";$("pitch").appendChild(x);setTimeout(()=>x.remove(),1500)}
+  $("ball").classList.add("hidden");
   $("pitch").classList.remove("shake");void $("pitch").offsetWidth;$("pitch").classList.add("shake");
   addFeed("sys",`💥 ¡Le explotó a <b>${esc(b.name)}</b>! ${b.lives>0?`Le quedan ${b.lives} ${b.lives===1?"vida":"vidas"}.`:"Queda eliminado."}`);
 });
-function addFeed(cls,html){const li=document.createElement("li");li.className=cls;li.innerHTML=html;$("feed").prepend(li);while($("feed").children.length>40)$("feed").lastChild.remove()}
+function addFeed(cls,html){const li=document.createElement("li");li.className=cls;li.innerHTML=html;$("feed").prepend(li);while($("feed").children.length>50)$("feed").lastChild.remove()}
+
+$("toggle").onclick=()=>socket.emit("cancha",!(S&&S.lobby.includes(pid)));
+$("fuse").onchange=e=>socket.emit("mecha",e.target.value);
+$("start").onclick=()=>socket.emit("iniciar");
 
 function renderLobby(){
-  show("lobby");
-  $("lcode").textContent=S.code;
-  const lead=S.leader===pid,n=S.players.filter(p=>p.connected).length;
+  if(!S||!L)return;
+  const lead=S.leader===pid,inC=S.lobby.includes(pid),n=S.lobby.filter(x=>S.online.includes(x)).length;
+  $("toggle").textContent=inC?"Salir de la cancha":"Entrar a la cancha";$("toggle").className=inC?"btn ghost":"btn gold";
+  $("cnt").textContent=`(${S.lobby.length}/8)`;
   let h="";
-  for(let i=0;i<8;i++){const p=S.players[i];
-    h+=p?`<div class="slot on">${`<div class="ch">${charSVG(p.country,p.name)}</div>`}<div class="nm">${flagImg(p.country)}${esc(p.name)}${p.pid===pid?" (vos)":""}</div>${p.pid===S.leader?'<div class="crown">👑 Líder</div>':""}${p.connected?"":'<div style="font-size:11px">desconectado</div>'}</div>`
-        :`<div class="slot">Esperando jugador…</div>`}
+  for(let i=0;i<8;i++){const m=memb(S.lobby[i]);
+    h+=m?`<div class="slot on"><div class="ch">${charSVG(m.country,m.pid)}</div><div class="nm">${flagImg(m.country)}${esc(m.name)}</div>${m.pid===S.leader?'<div class="crown">👑 Líder</div>':""}</div>`:`<div class="slot">Lugar libre</div>`}
   $("slots").innerHTML=h;
   $("fuse").value=S.fuse;$("fuse").disabled=!lead;
   $("start").classList.toggle("hidden",!lead);$("start").disabled=n<3;
-  $("waitmsg").textContent=lead?(n<3?`Faltan ${3-n} jugador${3-n>1?"es":""} para poder empezar (mín. 3, máx. 8).`:`¡Listos! ${n} jugadores.`):"Esperando que el líder inicie la partida…";
+  const ld=memb(S.leader);
+  $("waitmsg").textContent=lead?(n<3?`Faltan ${3-n} jugador${3-n>1?"es":""} en la cancha para empezar (mín. 3, máx. 8).`:`¡Listos! ${n} jugadores.`):`Esperando que ${ld?ld.name:"el líder"} inicie la partida…`;
+  $("online").innerHTML=L.members.map(m=>`<span class="chip${S.online.includes(m.pid)?"":" off"}">${flagImg(m.country)}${esc(m.name)}${m.pid===L.owner?" 👑":""}${S.online.includes(m.pid)?' <span style="color:var(--ok)">●</span>':""}</span>`).join("");
+  if(S.phase==="over"&&S.winner){const w=S.players.find(p=>p.pid===S.winner);$("lastwin").innerHTML=w?`<div class="winner"><div class="ch">${charSVG(w.country,w.pid)}</div><div><div class="lbl" style="margin:0">Última partida</div><b class="serif" style="font-size:22px;color:var(--blue)">🏆 Ganó ${esc(w.name)}</b><div class="mut" style="font-size:13px">${S.round} rondas. El líder puede iniciar la revancha.</div></div></div>`:""}else $("lastwin").innerHTML="";
 }
-function positions(n){return Array.from({length:n},(_,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return{x:50+41*Math.cos(a),y:50+38*Math.sin(a)}})}
-let builtFor="";
+function perimeter(n){
+  const W=160,H=100,x0=.09*W,x1=.91*W,y0=.3*H,y1=.84*H,w=x1-x0,h=y1-y0,P=2*(w+h);
+  return Array.from({length:n},(_,i)=>{let d=(i/n)*P+w/2; // empieza arriba al centro, sentido horario
+    d%=P;let x,y;
+    if(d<w){x=x0+d;y=y0}else if(d<w+h){x=x1;y=y0+(d-w)}else if(d<2*w+h){x=x1-(d-w-h);y=y1}else{x=x0;y=y1-(d-2*w-h)}
+    return{x:x/W*100,y:y/H*100}});
+}
+let builtFor="",lastHolder=null;
+const CARDINFO={reversa:["🔄","Reversa"],mas2:["+2","Pasar 2 pelotas"],mas4:["+4","Pasar 4 pelotas"],cambio:["🔀","Cambiar consigna"],elegir:["🎯","Pasar a otro jugador"],bomba:["💣","Pelota a punto de explotar"]};
 function renderGame(prev){
-  const ps=S.players,pos=positions(ps.length),key=ps.map(p=>p.pid).join(",");
-  if(builtFor!==key){ // armar los muñequitos una vez
+  const ps=S.players,pos=perimeter(ps.length),key=ps.map(p=>p.pid).join(",");
+  if(builtFor!==key){
     $("pitch").querySelectorAll(".pl").forEach(e=>e.remove());
     ps.forEach((p,i)=>{const d=document.createElement("div");d.className="pl";d.dataset.pid=p.pid;d.style.left=pos[i].x+"%";d.style.top=pos[i].y+"%";
-      d.innerHTML=`<div class="ch">${charSVG(p.country,p.name)}</div><div class="tag">${flagImg(p.country)}<span></span></div><div class="hearts"></div>`;
+      d.innerHTML=`${charSVG(p.country,p.pid)}<div class="tag">${flagImg(p.country)}<span></span></div><div class="sub"></div>`;
       d.querySelector(".tag span").textContent=p.name;$("pitch").appendChild(d)});
     builtFor=key;
   }
-  ps.forEach((p,i)=>{const d=$("pitch").querySelector(`.pl[data-pid="${CSS.escape(p.pid)}"]`);if(!d)return;
-    d.classList.toggle("me",p.pid===pid);d.classList.toggle("dead",!p.alive);d.classList.toggle("off",!p.connected);d.classList.toggle("hold",p.pid===S.holder);
-    d.querySelector(".hearts").textContent=p.alive?"❤️".repeat(p.lives)+"🤍".repeat(Math.max(0,3-p.lives)):"Eliminado"});
+  const hot=(S.heat||0)>=3;
+  ps.forEach(p=>{const d=$("pitch").querySelector(`.pl[data-pid="${CSS.escape(p.pid)}"]`);if(!d)return;
+    d.classList.toggle("me",p.pid===pid);d.classList.toggle("dead",!p.alive);d.classList.toggle("off",!p.connected);
+    d.classList.toggle("hold",p.pid===S.holder&&S.phase==="playing");d.classList.toggle("hot",hot);
+    d.querySelector(".sub").textContent=p.alive?"❤️".repeat(p.lives)+"🖤".repeat(Math.max(0,3-p.lives))+(p.cards?`  🃏${p.cards}`:""):"Eliminado"});
   const hi=ps.findIndex(p=>p.pid===S.holder),ball=$("ball");
-  if(hi>=0){ball.classList.remove("hidden");ball.style.left=(pos[hi].x+(pos[hi].x<50?6:-6))+"%";ball.style.top=(pos[hi].y+4)+"%"}
-  else if(S.phase!=="boom")ball.classList.add("hidden");
-  ball.classList.toggle("hurry",!!S.hurry);
+  if(hi>=0&&S.phase==="playing"){ball.classList.remove("hidden");ball.style.left=(pos[hi].x+3.2)+"%";ball.style.top=(pos[hi].y-.6)+"%"}
+  ball.classList.toggle("hot",hot);
+  const H=S.heat||0,HC=["#ff3d1f","#ffb37a","#ff8a3a","#ff4a1f","#d4140a"],HO=[0,.28,.5,.7,.86],GL=["0 0 0 #0000","0 0 8px 2px #ffb37a88","0 0 12px 4px #ff8a3aaa","0 0 18px 7px #ff4a1fcc","0 0 26px 11px #ff2a0add"];
+  const hc=ball.querySelector(".heat");hc.setAttribute("fill",HC[H]);hc.style.opacity=HO[H];ball.querySelector("svg").style.boxShadow=GL[H];
+  ball.querySelector(".flames").style.opacity=[0,0,.35,.8,1][H];ball.querySelector(".flames").style.transform=`translateX(-50%) scale(${[.6,.6,.75,.95,1.15][H]})`;
   if(S.category){$("tema").textContent=S.category.tema||"";$("ctxt").textContent=S.category.titulo;$("ronda").textContent=`Ronda ${S.round}`}
-  $("stat").textContent=S.category?`Usadas: ${S.used.length} de ${S.category.total} respuestas posibles`:"";
-  const mine=S.phase==="playing"&&S.holder===pid,holder=ps[hi];
+  $("sentido").textContent=S.dir===1?"↻ Sentido horario":"↺ Sentido antihorario";
+  const holder=ps[hi],mine=S.phase==="playing"&&S.holder===pid;
+  $("deuda").textContent=S.debt>1&&holder?`⚠️ ${holder.name} debe ${S.debt} respuestas`:"";
+  $("stat").textContent=S.category?`Usadas: ${S.used} de ${S.category.total} respuestas posibles`:"";
   $("turn").classList.toggle("mine",mine);$("ansbox").classList.toggle("hidden",!mine);
-  if(S.phase==="playing")$("who").innerHTML=mine?"🔥 ¡Tenés la pelota caliente! Respondé rápido":`${holder?esc(holder.name):""} tiene la pelota…`;
-  else if(S.phase==="boom")$("who").textContent="💥 ¡Explotó! Preparando la siguiente ronda…";
+  if(S.phase==="playing")$("whoh").innerHTML=mine?(S.debt>1?`🔥 ¡Tenés la pelota! Te tiraron un +: tenés que dar <u>${S.debt}</u> respuestas`:"🔥 ¡Tenés la pelota caliente! Respondé rápido o usá una carta"):`${holder?esc(holder.name):""} tiene la pelota…`;
+  else if(S.phase==="boom")$("whoh").textContent="💥 ¡Explotó! Preparando la siguiente ronda…";
   if(mine&&lastHolder!==pid){$("ans").value="";setTimeout(()=>$("ans").focus(),50);beep(520,.12,"triangle",.07)}
+  if(prev&&prev.heat!==S.heat&&S.phase==="playing")ticking();
   lastHolder=S.holder;
+  renderHand();
 }
+function renderHand(){
+  const inGame=S&&S.players.some(p=>p.pid===pid),mine=S&&S.phase==="playing"&&S.holder===pid;
+  if(!inGame){$("hand").innerHTML=`<div class="nocards">Estás mirando la partida.</div>`;return}
+  $("hand").innerHTML=cards.length?cards.map((c,i)=>`<button class="ucard c-${c}" data-i="${i}" ${mine?"":"disabled"} title="${CARDINFO[c][1]}"><span class="ic">${CARDINFO[c][0]}</span><span class="tx">${CARDINFO[c][1]}</span></button>`).join(""):`<div class="nocards">Ya usaste tus 2 cartas.</div>`;
+  $("hand").querySelectorAll(".ucard").forEach(b=>b.onclick=()=>useCard(+b.dataset.i));
+}
+function useCard(i){
+  if(cards[i]==="elegir"){
+    const opts=S.players.filter(p=>p.alive&&p.pid!==pid);
+    $("pick").innerHTML=opts.map(p=>`<button class="btn" data-p="${esc(p.pid)}">${flagImg(p.country)}${esc(p.name)}</button>`).join("");
+    $("pick").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("mpick").classList.add("hidden");socket.emit("carta",{i,to:b.dataset.p})});
+    $("mpick").classList.remove("hidden");return;
+  }
+  socket.emit("carta",{i});
+}
+$("pcancel").onclick=()=>$("mpick").classList.add("hidden");
 $("ans").onkeydown=e=>{if(e.key==="Enter")$("send").click()};
-$("send").onclick=()=>{const v=$("ans").value.trim();if(v){socket.emit("answer",v);$("ans").value=""}$("ans").focus()};
-function renderOver(){
+$("send").onclick=()=>{const v=$("ans").value.trim();if(v){socket.emit("respuesta",v);$("ans").value=""}$("ans").focus()};
+function showOver(){
   const w=S.players.find(p=>p.pid===S.winner);
   setTimeout(()=>{
-    $("over").classList.remove("hidden");
-    $("wch").innerHTML=w?charSVG(w.country,w.name):"";
+    $("mover").classList.remove("hidden");
+    $("wch").innerHTML=w?charSVG(w.country,w.pid):"";
     $("wtxt").textContent=w?(w.pid===pid?"¡Ganaste! 🏆":`¡Ganó ${w.name}! 🏆`):"Partida terminada";
-    $("wsub").textContent=w?`Representando a ${TEAM[w.country]?.[1]||""}. Sobrevivió a ${S.round} rondas de pelota caliente.`:"";
-    $("again").classList.toggle("hidden",S.leader!==pid);
-    if(S.leader!==pid)$("wsub").textContent+=" Esperando que el líder arme otra partida…";
-    party(true);
-  },1800);
+    const me=S.players.find(p=>p.pid===pid);
+    $("wsub").textContent=(w?`Sobrevivió a ${S.round} rondas de pelota caliente. `:"")+(me?`Hiciste ${me.correct} gol${me.correct===1?"":"es"} (respuestas correctas).`:"");
+    party();
+  },1500);
 }
+$("wok").onclick=()=>{$("mover").classList.add("hidden");setTab("posiciones")};
+$("wclose").onclick=()=>$("mover").classList.add("hidden");
+
+// ---------- Arranque ----------
+renderProfile();
+const q=new URLSearchParams(location.search).get("liga");
+if(q){pending=q.toUpperCase();ligaId=null;setTimeout(()=>entrar(pending),0)}else loadLigas();
 
 // ---------- Papelitos ----------
 let party;
@@ -388,9 +628,9 @@ let party;
   const n=Math.min(110,Math.round(innerWidth/12));
   for(let i=0;i<n;i++)P.push({x:Math.random(),y:Math.random(),s:7+Math.random()*8,v:.0012+Math.random()*.0018,d:Math.random()*6.28,r:Math.random()*6.28,vr:(Math.random()-.5)*.08,c:C[i%C.length]});
   party=()=>{boost=240};
-  (function draw(){x.clearRect(0,0,W,H);const k=devicePixelRatio,sp=boost>0?3:1;if(boost>0)boost--;
+  (function draw(){x.clearRect(0,0,W,H);const k=devicePixelRatio,sp=boost>0?3:1;if(boost>0)boost--;const a=$("game").classList.contains("hidden")?.75:.3;
     for(const p of P){p.y+=p.v*sp;p.d+=.02;p.r+=p.vr;if(p.y>1.03){p.y=-.03;p.x=Math.random()}
-      x.save();x.translate((p.x+Math.sin(p.d)*.015)*W,p.y*H);x.rotate(p.r);x.scale(1,Math.cos(p.r*1.7));x.globalAlpha=$("game").classList.contains("hidden")?.8:.35;x.fillStyle=p.c;x.fillRect(-p.s*k/2,-p.s*k*.3,p.s*k,p.s*k*.6);x.restore()}
+      x.save();x.translate((p.x+Math.sin(p.d)*.015)*W,p.y*H);x.rotate(p.r);x.scale(1,Math.cos(p.r*1.7));x.globalAlpha=a;x.fillStyle=p.c;x.fillRect(-p.s*k/2,-p.s*k*.3,p.s*k,p.s*k*.6);x.restore()}
     requestAnimationFrame(draw)})();
 })();
 </script>
