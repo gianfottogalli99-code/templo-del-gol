@@ -1,0 +1,16 @@
+{
+  "name": "templo-del-gol",
+  "version": "1.0.0",
+  "description": "Templo del Gol: La Cumbre de los 8000 y Pelota Caliente",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
