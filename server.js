@@ -14,6 +14,8 @@ const io = new Server(server, { cors: { origin: false } });
 const PAGES = { "/": "index.html", "/index.html": "index.html", "/pelota": "pelota.html", "/pelota.html": "pelota.html" };
 for (const [route, file] of Object.entries(PAGES)) app.get(route, (req, res) => res.sendFile(path.join(__dirname, file)));
 app.get("/salud", (req, res) => res.send("ok"));
+app.get(["/once", "/once.html"], (req, res) => res.sendFile(path.join(__dirname, "once.html")));
+app.use("/flags", express.static(path.join(path.dirname(require.resolve("country-flag-icons/package.json")), "3x2"), { maxAge: "7d" }));
 
 // ---------- Consignas ----------
 const STOP = new Set(["fc","cf","afc","club","cd","ca","sc","ac","as","ss","ssc","sv","vfb","vfl","rc","rcd","ud","sd","cs","sl","se","ec","cr","sport","the","de","del","la","el","los","las","y","and"]);
@@ -395,6 +397,224 @@ io.on("connection", socket => {
     }
     if (!r.online.size) { setTimeout(() => { if (!r.online.size) { clearTimers(r); rooms.delete(id); } }, 10 * 60 * 1000); }
     sendRoom(r);
+  }
+});
+
+
+// ======================================================================
+// ONCE DE ORO — draft con presupuesto y votación puesto por puesto
+// ======================================================================
+const DRAFT_LIGAS = {}; // codigo -> { liga, pais, codigo, flag, clubes, jugadores:[{id,n,p,d,nac,v,c}] }
+const LIGA_FLAG = { eng: "gb-eng", esp: "es", ita: "it", ger: "de", fra: "fr", por: "pt", ned: "nl", bel: "be", tur: "tr", ksa: "sa", usa: "us", mex: "mx", bra: "br", arg: "ar", eng2: "gb-eng" };
+for (const f of fs.readdirSync(__dirname).filter(f => /^draft_.*\.json$/.test(f))) {
+  try {
+    const L = JSON.parse(fs.readFileSync(path.join(__dirname, f), "utf8"));
+    const jug = []; let id = 0;
+    for (const club of L.clubes) for (const j of club.jugadores) {
+      if (!j || !j.n || !["GK", "DF", "MF", "FW"].includes(j.p)) continue;
+      const v = Math.max(0.1, Math.round((+j.v || 0.5) * 10) / 10);
+      jug.push({ id: id++, n: String(j.n), p: j.p, d: j.d || j.p, nac: j.nac || "", v, c: club.nombre });
+    }
+    const top = jug.map(j => j.v).sort((a, b) => b - a).slice(0, 40);
+    DRAFT_LIGAS[L.codigo] = { ref: top.reduce((a, b) => a + b, 0) / Math.max(1, top.length), liga: L.liga, pais: L.pais, codigo: L.codigo, flag: LIGA_FLAG[L.codigo] || "", clubes: L.clubes.map(c => c.nombre), jugadores: jug };
+  } catch (e) { console.error("Error leyendo", f, e.message); }
+}
+console.log(`Once de Oro: ${Object.keys(DRAFT_LIGAS).length} ligas cargadas`);
+app.get("/draft/liga/:cod", (req, res) => {
+  const L = DRAFT_LIGAS[req.params.cod];
+  if (!L) return res.status(404).json({ error: "no existe" });
+  res.set("Cache-Control", "public, max-age=3600").json(L);
+});
+function effBudget(r) {
+  if (!r.ajustar || !r.liga) return r.budget;
+  const base = (DRAFT_LIGAS.eng || Object.values(DRAFT_LIGAS)[0]).ref, f = Math.min(1.2, DRAFT_LIGAS[r.liga].ref / base);
+  return Math.max(5, Math.round(r.budget * f));
+}
+
+const FORMACIONES = {
+  "4-3-3": ["GK", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "FW", "FW", "FW"],
+  "4-4-2": ["GK", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "FW", "FW"],
+  "4-2-3-1": ["GK", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "MF", "FW"],
+  "3-5-2": ["GK", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "MF", "FW", "FW"],
+  "3-4-3": ["GK", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "FW", "FW", "FW"],
+  "5-3-2": ["GK", "DF", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "FW", "FW"],
+  "4-1-4-1": ["GK", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "MF", "FW"],
+  "5-4-1": ["GK", "DF", "DF", "DF", "DF", "DF", "MF", "MF", "MF", "MF", "FW"]
+};
+const ARMADO_MS = 15 * 60 * 1000, VOTO_MS = 15 * 1000, REVELA_MS = 5000, D_MIN = 3, D_MAX = 8;
+const drooms = new Map();
+function dCode() { const L = "ABCDEFGHJKLMNPQRSTUVWXYZ"; let c; do { c = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join(""); } while (drooms.has(c)); return c; }
+function dPublic(r) {
+  const showTeams = r.phase === "resultado";
+  return {
+    code: r.code, host: r.host, budget: effBudget(r), base: r.budget, ajustar: !!r.ajustar, phase: r.phase, liga: r.liga ? { codigo: r.liga, liga: DRAFT_LIGAS[r.liga].liga, pais: DRAFT_LIGAS[r.liga].pais, flag: DRAFT_LIGAS[r.liga].flag } : null,
+    deadline: r.deadline || null, now: Date.now(),
+    players: r.players.map(p => ({
+      pid: p.pid, name: p.name, country: p.country, connected: p.connected, ready: p.ready,
+      picks: p.team ? p.team.slots.filter(x => x != null).length : 0,
+      votes: r.phase === "votacion" || r.phase === "resultado" ? p.votes : undefined,
+      spent: showTeams ? p.spent : undefined,
+      team: showTeams ? teamView(r, p) : undefined
+    })),
+    vote: r.phase === "votacion" ? { round: r.vround, total: 11, endsAt: r.vEnds, reveal: !!r.vReveal, cards: r.vCards, voted: Object.keys(r.vVotes || {}).length, result: r.vReveal ? r.vResult : null } : null
+  };
+}
+function teamView(r, p) {
+  const L = DRAFT_LIGAS[r.liga];
+  return { formation: p.team.formation, slots: p.team.slots.map(id => (id == null ? null : L.jugadores[id])) };
+}
+function dBroadcast(r) { io.to("draft:" + r.code).emit("d:sala", dPublic(r)); }
+function dClear(r) { clearTimeout(r.tArmado); clearTimeout(r.tVoto); clearTimeout(r.tNext); }
+function sortedSlots(team) {
+  // orden de votación: arquero, defensores, mediocampistas, delanteros (según la formación)
+  const order = { GK: 0, DF: 1, MF: 2, FW: 3 }, f = FORMACIONES[team.formation];
+  return f.map((cat, i) => ({ cat, id: team.slots[i] })).sort((a, b) => order[a.cat] - order[b.cat]);
+}
+function startVoting(r) {
+  dClear(r);
+  r.phase = "votacion"; r.vround = 0;
+  r.players.forEach(p => { p.votes = 0; if (!p.team) p.team = { formation: "4-3-3", slots: Array(11).fill(null) }; p.sorted = sortedSlots(p.team); });
+  nextVoteRound(r);
+}
+function nextVoteRound(r) {
+  clearTimeout(r.tVoto); clearTimeout(r.tNext);
+  r.vround++;
+  if (r.vround > 11) return finishDraft(r);
+  const L = DRAFT_LIGAS[r.liga];
+  // cartas de la ronda: el jugador de cada equipo en ese puesto (en orden aleatorio, sin mostrar el dueño)
+  const cards = r.players.map(p => { const s = p.sorted[r.vround - 1]; return { owner: p.pid, cat: s.cat, j: s.id == null ? null : L.jugadores[s.id] }; });
+  for (let i = cards.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [cards[i], cards[k]] = [cards[k], cards[i]]; }
+  r.vCardsFull = cards;
+  r.vCards = cards.map((c, i) => ({ k: i, cat: c.cat, j: c.j }));
+  r.vVotes = {}; r.vReveal = false; r.vResult = null;
+  r.vEnds = Date.now() + VOTO_MS;
+  cards.forEach((c, i) => { const p = r.players.find(x => x.pid === c.owner); if (p && p.connected && p.sid) io.to(p.sid).emit("d:miCarta", i); });
+  r.tVoto = setTimeout(() => revealRound(r), VOTO_MS);
+  dBroadcast(r);
+}
+function revealRound(r) {
+  clearTimeout(r.tVoto);
+  const tally = r.vCardsFull.map(() => 0);
+  for (const k of Object.values(r.vVotes)) tally[k]++;
+  r.vCardsFull.forEach((c, i) => { const p = r.players.find(x => x.pid === c.owner); if (p) p.votes += tally[i]; });
+  r.vReveal = true;
+  r.vResult = r.vCardsFull.map((c, i) => ({ k: i, owner: c.owner, votes: tally[i] }));
+  dBroadcast(r);
+  r.tNext = setTimeout(() => nextVoteRound(r), REVELA_MS);
+}
+function finishDraft(r) {
+  dClear(r);
+  r.phase = "resultado";
+  r.players.sort((a, b) => b.votes - a.votes || a.spent - b.spent);
+  dBroadcast(r);
+}
+function validTeam(r, team) {
+  const L = DRAFT_LIGAS[r.liga], f = FORMACIONES[team?.formation];
+  if (!f || !Array.isArray(team.slots) || team.slots.length !== 11) return null;
+  const seen = new Set(); let spent = 0;
+  const slots = team.slots.map((id, i) => {
+    if (id == null) return null;
+    id = +id; const j = L.jugadores[id];
+    if (!j || j.p !== f[i] || seen.has(id)) return null;
+    seen.add(id); spent += j.v; return id;
+  });
+  spent = Math.round(spent * 10) / 10;
+  if (spent > effBudget(r) + 1e-6) return null;
+  return { team: { formation: team.formation, slots }, spent };
+}
+function maybeAllReady(r) {
+  const on = r.players.filter(p => p.connected);
+  if (r.phase === "armado" && on.length && on.every(p => p.ready)) startVoting(r);
+}
+
+io.on("connection", socket => {
+  let r = null, me = null;
+  const fail = m => socket.emit("d:problema", m);
+  function attach(room, p) {
+    r = room; me = p; p.connected = true; p.sid = socket.id;
+    socket.join("draft:" + room.code);
+    socket.emit("d:unido", { code: room.code });
+    if (p.team) socket.emit("d:miEquipo", { ...p.team, spent: p.spent });
+    dBroadcast(room);
+  }
+  socket.on("d:crear", ({ name, country, pid, budget }) => {
+    name = clean(name, 16); country = clean(country, 8); pid = clean(pid, 40); budget = Math.round(+budget);
+    if (!name || !country || !pid) return fail("Completá tu nombre y elegí una bandera.");
+    if (!(budget >= 20 && budget <= 5000)) return fail("El presupuesto tiene que estar entre 20 y 5000 millones.");
+    if (!Object.keys(DRAFT_LIGAS).length) return fail("Todavía no hay ligas cargadas.");
+    const room = { code: dCode(), host: pid, budget, ajustar: true, phase: "lobby", players: [] };
+    drooms.set(room.code, room);
+    const p = { pid, name, country, connected: true, ready: false, team: null, spent: 0, votes: 0 };
+    room.players.push(p); attach(room, p);
+  });
+  socket.on("d:unir", ({ code, name, country, pid }) => {
+    code = clean(code, 4).toUpperCase(); name = clean(name, 16); country = clean(country, 8); pid = clean(pid, 40);
+    const room = drooms.get(code);
+    if (!room) return fail("No existe una partida con ese código.");
+    const back = room.players.find(p => p.pid === pid);
+    if (back) return attach(room, back);
+    if (!name || !country) return fail("Completá tu nombre y elegí una bandera.");
+    if (room.phase !== "lobby") return fail("Esa partida ya empezó.");
+    if (room.players.length >= D_MAX) return fail("La partida está llena (máximo 8).");
+    if (room.players.some(p => p.name.toLowerCase() === name.toLowerCase())) return fail("Ya hay alguien con ese nombre.");
+    const p = { pid, name, country, connected: true, ready: false, team: null, spent: 0, votes: 0 };
+    room.players.push(p); attach(room, p);
+  });
+  socket.on("d:presupuesto", b => {
+    if (!r || r.host !== me.pid || r.phase !== "lobby") return;
+    b = Math.round(+b); if (b >= 20 && b <= 5000) { r.budget = b; dBroadcast(r); }
+  });
+  socket.on("d:ajustar", v => {
+    if (!r || r.host !== me.pid || r.phase !== "lobby") return;
+    r.ajustar = !!v; dBroadcast(r);
+  });
+  socket.on("d:iniciar", () => {
+    if (!r || r.host !== me.pid || (r.phase !== "lobby" && r.phase !== "resultado")) return;
+    r.players = r.players.filter(p => p.connected);
+    if (r.players.length < D_MIN) return fail(`Se necesitan al menos ${D_MIN} jugadores (nadie puede votarse a sí mismo).`);
+    const codes = Object.keys(DRAFT_LIGAS);
+    r.liga = codes[Math.floor(Math.random() * codes.length)];
+    r.players.forEach(p => { p.ready = false; p.team = null; p.spent = 0; p.votes = 0; });
+    r.phase = "armado"; r.deadline = Date.now() + ARMADO_MS;
+    dClear(r); r.tArmado = setTimeout(() => startVoting(r), ARMADO_MS);
+    io.to("draft:" + r.code).emit("d:miEquipo", null);
+    dBroadcast(r);
+  });
+  socket.on("d:equipo", team => {
+    if (!r || r.phase !== "armado") return;
+    const ok = validTeam(r, team);
+    if (!ok) return fail("Ese equipo no es válido (revisá el presupuesto y los puestos).");
+    me.team = ok.team; me.spent = ok.spent;
+    socket.emit("d:miEquipo", { ...ok.team, spent: ok.spent });
+    dBroadcast(r);
+  });
+  socket.on("d:listo", v => {
+    if (!r || r.phase !== "armado") return;
+    me.ready = !!v; dBroadcast(r); maybeAllReady(r);
+  });
+  socket.on("d:voto", k => {
+    if (!r || r.phase !== "votacion" || r.vReveal) return;
+    k = +k; const c = r.vCardsFull[k];
+    if (!c) return;
+    if (c.owner === me.pid) return fail("No podés votar a tu propio jugador.");
+    if (!c.j) return fail("Ese equipo dejó el puesto vacío.");
+    r.vVotes[me.pid] = k;
+    socket.emit("d:miVoto", k);
+    dBroadcast(r);
+    const voters = r.players.filter(p => p.connected).length;
+    if (Object.keys(r.vVotes).length >= voters) revealRound(r);
+  });
+  socket.on("d:salir", () => dLeave(true));
+  socket.on("disconnect", () => dLeave(false));
+  function dLeave(explicit) {
+    if (!r || !me || me.sid !== socket.id) return;
+    const room = r; me.connected = false;
+    if (explicit && room.phase === "lobby") room.players = room.players.filter(p => p !== me);
+    if (room.host === me.pid) { const nh = room.players.find(p => p.connected); if (nh) room.host = nh.pid; }
+    socket.leave("draft:" + room.code); r = null; me = null;
+    if (!room.players.some(p => p.connected)) { setTimeout(() => { if (!room.players.some(p => p.connected)) { dClear(room); drooms.delete(room.code); } }, 30 * 60 * 1000); return; }
+    maybeAllReady(room);
+    dBroadcast(room);
   }
 });
 

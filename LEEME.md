@@ -54,6 +54,15 @@ En el registro de Render tiene que aparecer "Ligas: guardadas en MongoDB".
 4. Cada jugador recibe 2 cartas al azar: Reversa, +2, +4 (muy rara), Cambiar consigna, Pasar a otro jugador y Pelota a punto de explotar. Solo se usan cuando tenés la pelota.
 5. Cada partida suma a la **tabla de posiciones** (partidas ganadas) y a la **tabla de goleadores** (respuestas correctas).
 
+## Cómo se juega Once de Oro
+
+1. Uno entra a `TU-LINK/once`, arma su jugador, elige el presupuesto y toca **Crear partida**. Comparte el código o el link.
+2. Con 3 a 8 jugadores, el creador toca **Sortear liga y empezar**: sale una de las 15 ligas.
+3. Cada uno arma en secreto su 11 (formación a elección) sin pasarse del presupuesto. Hay 15 minutos; si todos confirman antes, se pasa a votar.
+4. Se vota puesto por puesto (11 rondas de 15 segundos). Las cartas son anónimas hasta que termina cada ronda y nadie puede votarse a sí mismo. Gana el que suma más votos (desempate: el que gastó menos).
+
+Los planteles están en `draft_*.json` (uno por liga) con valores de mercado aproximados en millones de euros.
+
 ## Cosas a tener en cuenta
 
 - **Plan gratis de Render**: si nadie entra durante 15 minutos, el servidor "se duerme". La primera persona que entre después va a esperar unos 30–60 segundos a que despierte. Después anda normal. Si querés que no se duerma nunca, Render tiene un plan pago (unos 7 USD por mes).

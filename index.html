@@ -5,7 +5,7 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("tg_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Templo del Gol</title>
-<meta name="claude:search" content="Templo del Gol: portal de juegos de fútbol en español. Incluye La Cumbre de los 8000 y Pelota Caliente, un juego online de consignas para 3 a 8 jugadores. La Cumbre de los 8000, muestra un jugador histórico con su bandera y su posición, y lo ubicás en una de 19 categorías (ligas, Champions, selección, Mundiales, goles en contra, carrera) con multiplicadores para sumar sus goles reales hasta llegar a la meta. Diseño beige con detalles en azul y dorado.">
+<meta name="claude:search" content="Templo del Gol: portal de juegos de fútbol en español. Incluye La Cumbre de los 8000, Once de Oro (draft con presupuesto y votación) y Pelota Caliente, un juego online de consignas para 3 a 8 jugadores. La Cumbre de los 8000, muestra un jugador histórico con su bandera y su posición, y lo ubicás en una de 19 categorías (ligas, Champions, selección, Mundiales, goles en contra, carrera) con multiplicadores para sumar sus goles reales hasta llegar a la meta. Diseño beige con detalles en azul y dorado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +86,7 @@ section{position:relative;z-index:1}
 .brand span{color:var(--gold)}
 .tag{color:var(--mut);margin:4px 0 30px;text-align:center}
 .rule{width:120px;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:0 auto 26px}
-.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,340px));gap:18px;justify-content:center;width:100%;max-width:760px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,330px));gap:18px;justify-content:center;width:100%;max-width:1060px}
 .gcard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:16px;padding:22px;box-shadow:0 8px 22px #6b5a3020;display:flex;flex-direction:column;gap:8px}
 .gcard h2{margin:0;font-size:26px;color:var(--blue)}
 .gcard p{margin:0;color:var(--mut);font-size:14px}
@@ -113,6 +113,12 @@ section{position:relative;z-index:1}
       <div class="meta">Crea tu Liga · 3 a 8 jugadores · cartas y tablas</div>
       <p>Armá tu liga con amigos: sale una consigna, la pelota arde y hay que responder y pasarla antes de que explote. Con cartas, tabla de posiciones y de goleadores.</p>
       <a class="btn" href="/pelota" style="text-decoration:none;text-align:center">Entrar al juego</a>
+    </div>
+    <div class="gcard">
+      <h2>Once de Oro</h2>
+      <div class="meta">3 a 8 jugadores · 15 ligas · presupuesto</div>
+      <p>Sale una liga al azar y cada uno arma en secreto su 11 ideal sin pasarse del presupuesto. Después se vota puesto por puesto: ¡el equipo más votado gana!</p>
+      <a class="btn" href="/once" style="text-decoration:none;text-align:center">Entrar al juego</a>
     </div>
   </div>
 </section>
